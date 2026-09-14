@@ -10,84 +10,109 @@ const LOGO_MARK_SHAPES = `
 
 const LOGO_SVG = `<svg viewBox="0 0 32 32" class="logo-svg" aria-hidden="true">${LOGO_MARK_SHAPES}</svg>`;
 
-const CATEGORY_CAP_COLORS = {
-  Recovery: '#e0192b',
-  Growth: '#2f6fe0',
-  Longevity: '#8a3fe0',
+const CATEGORY_BAND_COLORS = {
+  Recovery: '#c81325',
+  Growth: '#1f5fc4',
+  Longevity: '#6f2fc4',
 };
 
-function capColorFor(category) {
-  return CATEGORY_CAP_COLORS[category] || '#e0192b';
+function bandColorFor(category) {
+  return CATEGORY_BAND_COLORS[category] || '#c81325';
 }
 
-// Renders a labeled research-peptide vial as an inline SVG string.
-// Glass body + lyophilized powder plug + rubber stopper + color-coded crimp cap + printed label.
+// Renders a studio-style research-peptide vial as an inline SVG string: clear glass body
+// with a lyophilized powder plug, a black ridged flip cap over a silver crimp collar, and a
+// printed label (brand row + colored name band + mg/purity row), on a plain white ground —
+// matching real research-peptide product photography rather than a stylized icon.
 function renderVialSVG({ name, mgLabel, lotNumber, category }) {
-  const capColor = capColorFor(category);
+  const bandColor = bandColorFor(category);
   const uid = `${lotNumber || 'v'}-${mgLabel || ''}`.replace(/[^a-zA-Z0-9]/g, '');
+  const nameSize = name.length > 9 ? 12.5 : 15;
 
   return `
-  <svg viewBox="0 0 160 320" class="vial-svg" role="img" aria-label="${name} vial, ${mgLabel}">
+  <svg viewBox="0 0 200 400" class="vial-svg" role="img" aria-label="${escapeXml(name)} vial, ${escapeXml(mgLabel)}">
     <defs>
       <linearGradient id="glass-${uid}" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#cfd6de" stop-opacity="0.35"/>
-        <stop offset="18%" stop-color="#ffffff" stop-opacity="0.55"/>
-        <stop offset="35%" stop-color="#b9c2cc" stop-opacity="0.25"/>
-        <stop offset="70%" stop-color="#9aa3ad" stop-opacity="0.2"/>
-        <stop offset="100%" stop-color="#7d8790" stop-opacity="0.3"/>
+        <stop offset="0%" stop-color="#b7c0c9" stop-opacity="0.45"/>
+        <stop offset="14%" stop-color="#ffffff" stop-opacity="0.9"/>
+        <stop offset="30%" stop-color="#e4e9ed" stop-opacity="0.35"/>
+        <stop offset="55%" stop-color="#c4cbd2" stop-opacity="0.25"/>
+        <stop offset="82%" stop-color="#eef1f3" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#96a0aa" stop-opacity="0.4"/>
       </linearGradient>
       <linearGradient id="cap-${uid}" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="${capColor}" stop-opacity="0.7"/>
-        <stop offset="45%" stop-color="${capColor}"/>
-        <stop offset="100%" stop-color="#00000055"/>
+        <stop offset="0%" stop-color="#0c0c0e"/>
+        <stop offset="12%" stop-color="#2c2c30"/>
+        <stop offset="30%" stop-color="#4a4a4f"/>
+        <stop offset="48%" stop-color="#232326"/>
+        <stop offset="70%" stop-color="#38383c"/>
+        <stop offset="100%" stop-color="#0a0a0c"/>
       </linearGradient>
-      <radialGradient id="capTop-${uid}" cx="35%" cy="30%" r="75%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
-        <stop offset="100%" stop-color="${capColor}"/>
+      <linearGradient id="crimp-${uid}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#6b7178"/>
+        <stop offset="20%" stop-color="#e7ebee"/>
+        <stop offset="38%" stop-color="#9aa1a8"/>
+        <stop offset="55%" stop-color="#f2f4f6"/>
+        <stop offset="75%" stop-color="#8b9198"/>
+        <stop offset="100%" stop-color="#4d5257"/>
+      </linearGradient>
+      <radialGradient id="capTop-${uid}" cx="38%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#5a5a5f"/>
+        <stop offset="55%" stop-color="#1c1c1f"/>
+        <stop offset="100%" stop-color="#000000"/>
       </radialGradient>
+      <linearGradient id="powder-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#eeece4"/>
+      </linearGradient>
     </defs>
 
-    <ellipse cx="80" cy="300" rx="34" ry="7" fill="#000" opacity="0.28"/>
+    <ellipse cx="100" cy="378" rx="52" ry="10" fill="#1a1a1a" opacity="0.13"/>
 
-    <rect x="46" y="80" width="68" height="205" rx="14" fill="url(#glass-${uid})" stroke="#aab3bd" stroke-width="1.5"/>
-    <rect x="63" y="40" width="34" height="46" fill="url(#glass-${uid})" stroke="#aab3bd" stroke-width="1.5"/>
+    <!-- crimp collar -->
+    <path d="M78 92 L122 92 L128 132 Q100 140 72 132 Z" fill="url(#crimp-${uid})" stroke="#5b6167" stroke-width="0.75"/>
+    <line x1="76" y1="106" x2="124" y2="106" stroke="#5b6167" stroke-width="1" opacity="0.5"/>
+    <line x1="74" y1="118" x2="126" y2="118" stroke="#5b6167" stroke-width="1" opacity="0.5"/>
 
-    <path d="M50 240 Q80 224 110 240 L110 279 Q80 289 50 279 Z" fill="#f3efe6" stroke="#ded6c4" stroke-width="1"/>
-    <path d="M50 240 Q80 224 110 240 Q80 252 50 240 Z" fill="#fbf8f1" opacity="0.9"/>
+    <!-- glass neck -->
+    <rect x="80" y="118" width="40" height="26" fill="url(#glass-${uid})" stroke="#aab3bd" stroke-width="1"/>
 
-    <rect x="60" y="24" width="40" height="20" rx="3" fill="#38383c"/>
-    <rect x="60" y="24" width="40" height="7" rx="3" fill="#4c4c51"/>
+    <!-- body -->
+    <path d="M72 132 Q100 142 128 132 L138 182 Q142 190 142 200 L142 360 Q142 378 124 378 L76 378 Q58 378 58 360 L58 200 Q58 190 62 182 Z"
+      fill="url(#glass-${uid})" stroke="#a4adb6" stroke-width="1.25"/>
 
-    <rect x="56" y="4" width="48" height="26" rx="6" fill="url(#cap-${uid})"/>
-    <ellipse cx="80" cy="6" rx="24" ry="6" fill="url(#capTop-${uid})"/>
-    <rect x="76" y="0" width="8" height="10" rx="2" fill="${capColor}" stroke="#00000030" stroke-width="0.5"/>
+    <!-- lyophilized powder plug -->
+    <path d="M63 272 Q100 256 137 272 L138 358 Q138 372 124 372 L76 372 Q62 372 62 358 Z" fill="url(#powder-${uid})"/>
+    <path d="M63 272 Q100 256 137 272 Q100 284 63 272 Z" fill="#ffffff" opacity="0.85"/>
 
-    <rect x="38" y="150" width="84" height="96" rx="6" fill="#f7f5ef" stroke="#d8d3c4" stroke-width="1"/>
-    <g transform="translate(46, 155) scale(0.34)" color="#16161a">${LOGO_MARK_SHAPES}</g>
-    <text x="61" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="5.5" font-weight="700" letter-spacing="0.6" fill="#16161a">UPRISE LABS</text>
-    <text x="80" y="180" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#16161a">${escapeXml(name)}</text>
-    <text x="80" y="193" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="${capColor}">${escapeXml(mgLabel)} / VIAL</text>
-    <text x="80" y="204" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" fill="#5c5c63">LOT ${escapeXml(lotNumber)} &#183; LYOPHILIZED</text>
-    <text x="80" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.2" font-weight="700" letter-spacing="0.5" fill="#b3111f">FOR RESEARCH USE ONLY</text>
+    <!-- cap -->
+    <path d="M74 16 Q74 8 84 8 L116 8 Q126 8 126 16 L126 92 L74 92 Z" fill="url(#cap-${uid})"/>
+    ${capRidges()}
+    <ellipse cx="100" cy="10" rx="26" ry="7" fill="url(#capTop-${uid})"/>
+    <ellipse cx="94" cy="8" rx="8" ry="2.4" fill="#ffffff" opacity="0.25"/>
 
-    <g transform="translate(50, 222)">
-      ${barcodeBars(uid)}
-    </g>
+    <!-- label -->
+    <path d="M60 232 Q100 220 140 232 L140 340 Q140 352 128 352 L72 352 Q60 352 60 340 Z" fill="#fafaf8" stroke="#e2ded2" stroke-width="0.75"/>
+
+    <g transform="translate(72, 236) scale(0.3)" color="#181818">${LOGO_MARK_SHAPES}</g>
+    <text x="86" y="246" text-anchor="start" font-family="Arial, sans-serif" font-size="6.5" font-weight="700" letter-spacing="0.7" fill="#181818">UPRISE LABS</text>
+    <line x1="66" y1="253" x2="134" y2="253" stroke="#e2ded2" stroke-width="0.75"/>
+
+    <path d="M64 257 L136 257 L136 292 L64 292 Z" fill="${bandColor}"/>
+    <text x="100" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="${nameSize}" font-weight="800" letter-spacing="0.2" fill="#ffffff">${escapeXml(name.toUpperCase())}</text>
+
+    <text x="100" y="307" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="800" fill="#181818">${escapeXml(mgLabel)} <tspan font-size="6.5" font-weight="700" fill="#6b6b6b">/ VIAL &#183; 99%+ PURITY</tspan></text>
+    <text x="100" y="319" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" font-weight="800" letter-spacing="0.4" fill="${bandColor}">FOR RESEARCH USE ONLY</text>
+    <line x1="66" y1="325" x2="134" y2="325" stroke="#e2ded2" stroke-width="0.75"/>
+    <text x="100" y="337" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" fill="#6b6b6b">LOT ${escapeXml(lotNumber)}</text>
+    <text x="100" y="346" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" fill="#6b6b6b">LYOPHILIZED POWDER</text>
   </svg>`;
 }
 
-function barcodeBars(seed) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  let x = 0;
+function capRidges() {
   const bars = [];
-  for (let i = 0; i < 22; i++) {
-    hash = (hash * 1103515245 + 12345) >>> 0;
-    const w = 0.8 + (hash % 100) / 100;
-    if ((hash >> 8) % 3 !== 0) {
-      bars.push(`<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="6" fill="#16161a"/>`);
-    }
-    x += w + 0.6;
+  for (let x = 76; x <= 124; x += 3.2) {
+    bars.push(`<line x1="${x.toFixed(1)}" y1="14" x2="${x.toFixed(1)}" y2="90" stroke="#000000" stroke-width="0.6" opacity="0.35"/>`);
   }
   return bars.join('');
 }
