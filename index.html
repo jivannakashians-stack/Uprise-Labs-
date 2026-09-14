@@ -28,6 +28,10 @@
       <a href="#contact" class="nav-cta">Contact</a>
     </nav>
 
+    <button class="cart-toggle" id="cartToggle" aria-label="Open cart" aria-expanded="false">
+      Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+
     <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -73,43 +77,8 @@
       <p class="section-eyebrow">Shop</p>
       <h2 class="section-title">Our research peptide catalog.</h2>
 
-      <div class="grid grid-3">
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-01</div>
-          <h3>BPC-157</h3>
-          <p class="card-tag">Lyophilized Powder · 5mg</p>
-          <p>Stable research compound, supplied with batch-specific COA. For in-vitro laboratory research only.</p>
-        </article>
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-02</div>
-          <h3>TB-500</h3>
-          <p class="card-tag">Lyophilized Powder · 5mg</p>
-          <p>High-purity synthesis, HPLC-verified. Supplied for qualified research applications only.</p>
-        </article>
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-03</div>
-          <h3>CJC-1295</h3>
-          <p class="card-tag">Lyophilized Powder · 5mg</p>
-          <p>Manufactured under controlled lab conditions. Independent purity testing on every lot.</p>
-        </article>
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-04</div>
-          <h3>Ipamorelin</h3>
-          <p class="card-tag">Lyophilized Powder · 5mg</p>
-          <p>Consistent batch quality with full traceability from synthesis to shipment.</p>
-        </article>
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-05</div>
-          <h3>GHK-Cu</h3>
-          <p class="card-tag">Lyophilized Powder · 50mg</p>
-          <p>Copper peptide complex, sealed and tested for research-grade purity standards.</p>
-        </article>
-        <article class="card reveal">
-          <div class="card-index">Lot #UL-06</div>
-          <h3>Epithalon</h3>
-          <p class="card-tag">Lyophilized Powder · 10mg</p>
-          <p>Synthesized to strict specifications with a published certificate of analysis.</p>
-        </article>
+      <div class="grid grid-3" id="productGrid" aria-live="polite">
+        <p class="catalog-status" id="catalogStatus">Loading catalog…</p>
       </div>
     </div>
   </section>
@@ -199,6 +168,23 @@
     <p class="footer-disclaimer">All products sold by Uprise Labs are intended strictly for laboratory and research purposes only. They are not drugs, dietary supplements, or cosmetics, and are not intended for human or animal consumption, diagnostic use, or in vitro diagnostic use. These statements have not been evaluated by the FDA. By purchasing, you confirm you are a qualified researcher or institution and agree to handle these compounds in accordance with all applicable laws.</p>
   </div>
 </footer>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-panel" id="cartPanel" aria-label="Shopping cart" aria-hidden="true">
+  <div class="cart-header">
+    <h2>Your Cart</h2>
+    <button class="cart-close" id="cartClose" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span id="cartSubtotal">$0.00</span>
+    </div>
+    <button class="btn btn-primary cart-checkout" id="cartCheckout">Checkout</button>
+    <p class="cart-error" id="cartError"></p>
+  </div>
+</aside>
 
 <script src="script.js"></script>
 </body>
