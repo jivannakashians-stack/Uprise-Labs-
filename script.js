@@ -49,6 +49,7 @@ const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 const CART_KEY = 'uprise_cart';
 
 let catalog = [];
+let variantsBySku = {}; // sku -> { ...variant, product }
 
 function loadCart() {
   try {
@@ -65,16 +66,21 @@ function saveCart(cart) {
   }
 }
 
-let cart = loadCart(); // { [slug]: quantity }
+let cart = loadCart(); // { [sku]: quantity }
 
 function cartCount() {
   return Object.values(cart).reduce((sum, qty) => sum + qty, 0);
 }
 function cartSubtotalCents() {
-  return Object.entries(cart).reduce((sum, [slug, qty]) => {
-    const product = catalog.find(p => p.slug === slug);
-    return sum + (product ? product.price_cents * qty : 0);
+  return Object.entries(cart).reduce((sum, [sku, qty]) => {
+    const variant = variantsBySku[sku];
+    return sum + (variant ? variant.price_cents * qty : 0);
   }, 0);
+}
+function priceRange(product) {
+  const prices = product.variants.map(v => v.price_cents);
+  const min = Math.min(...prices), max = Math.max(...prices);
+  return min === max ? money(min) : `${money(min)} – ${money(max)}`;
 }
 
 function renderCatalog() {
@@ -83,27 +89,30 @@ function renderCatalog() {
     grid.innerHTML = '<p class="catalog-status">No products available right now.</p>';
     return;
   }
-  grid.innerHTML = catalog.map((p, i) => `
-    <article class="card reveal in-view">
-      <div class="card-index">Lot #${p.lot_number}</div>
-      <h3>${p.name}</h3>
-      <p class="card-tag">Lyophilized Powder · ${p.size_label}</p>
-      <p>${p.description}</p>
-      <div class="card-footer">
-        <span class="card-price">${money(p.price_cents)}</span>
-        <button class="add-to-cart" data-slug="${p.slug}">Add to Cart</button>
+
+  variantsBySku = {};
+  catalog.forEach(product => {
+    product.variants.forEach(v => { variantsBySku[v.sku] = { ...v, product }; });
+  });
+
+  grid.innerHTML = catalog.map(p => `
+    <article class="card reveal in-view" data-slug="${p.slug}">
+      <div class="card-thumb">${renderVialSVG({ name: p.name, mgLabel: p.variants[0]?.mg_label || '', lotNumber: p.lot_number, category: p.category })}</div>
+      <div class="card-body">
+        <div class="card-index">Lot #${p.lot_number}</div>
+        <h3>${p.name}</h3>
+        <p class="card-tag">Lyophilized Powder · ${p.category}</p>
+        <p>${p.description}</p>
+        <div class="card-footer">
+          <span class="card-price-range">${priceRange(p)}</span>
+          <button class="add-to-cart" data-slug="${p.slug}">View Options</button>
+        </div>
       </div>
     </article>
   `).join('');
 
-  grid.querySelectorAll('.add-to-cart').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const slug = btn.dataset.slug;
-      cart[slug] = (cart[slug] || 0) + 1;
-      saveCart(cart);
-      renderCart();
-      openCart();
-    });
+  grid.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openProductModal(card.dataset.slug));
   });
 }
 
@@ -114,11 +123,94 @@ async function loadCatalog() {
     if (!res.ok) throw new Error(`Request failed: ${res.status}`);
     catalog = await res.json();
     renderCatalog();
+    renderCart();
   } catch (err) {
     if (status) status.textContent = "Couldn't load the catalog. Is the backend running?";
     console.error('Failed to load catalog:', err);
   }
 }
+
+// ---------- Product modal ----------
+
+const productOverlay = document.getElementById('productOverlay');
+const productModal = document.getElementById('productModal');
+const productModalClose = document.getElementById('productModalClose');
+const productModalImage = document.getElementById('productModalImage');
+const productModalCategory = document.getElementById('productModalCategory');
+const productModalName = document.getElementById('productModalName');
+const productModalLot = document.getElementById('productModalLot');
+const productModalDesc = document.getElementById('productModalDesc');
+const variantOptionsEl = document.getElementById('variantOptions');
+const modalQtyValue = document.getElementById('modalQtyValue');
+const modalQtyDec = document.getElementById('modalQtyDec');
+const modalQtyInc = document.getElementById('modalQtyInc');
+const productModalPrice = document.getElementById('productModalPrice');
+const productModalAdd = document.getElementById('productModalAdd');
+
+let activeProduct = null;
+let activeVariant = null;
+let activeQty = 1;
+
+function openProductModal(slug) {
+  const product = catalog.find(p => p.slug === slug);
+  if (!product) return;
+  activeProduct = product;
+  activeVariant = product.variants[0];
+  activeQty = 1;
+
+  productModalImage.innerHTML = renderVialSVG({
+    name: product.name, mgLabel: activeVariant.mg_label, lotNumber: product.lot_number, category: product.category,
+  });
+  productModalCategory.textContent = product.category;
+  productModalName.textContent = product.name;
+  productModalLot.textContent = `Lot #${product.lot_number} · Lyophilized Powder`;
+  productModalDesc.textContent = product.description;
+
+  variantOptionsEl.innerHTML = product.variants.map(v => `
+    <button type="button" class="variant-pill${v.sku === activeVariant.sku ? ' selected' : ''}" data-sku="${v.sku}">${v.mg_label}</button>
+  `).join('');
+  variantOptionsEl.querySelectorAll('.variant-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeVariant = product.variants.find(v => v.sku === btn.dataset.sku);
+      variantOptionsEl.querySelectorAll('.variant-pill').forEach(b => b.classList.toggle('selected', b === btn));
+      productModalImage.innerHTML = renderVialSVG({
+        name: product.name, mgLabel: activeVariant.mg_label, lotNumber: product.lot_number, category: product.category,
+      });
+      updateModalPrice();
+    });
+  });
+
+  updateModalQty();
+  updateModalPrice();
+
+  productOverlay.classList.add('open');
+  productModal.classList.add('open');
+  productModal.setAttribute('aria-hidden', 'false');
+}
+function closeProductModal() {
+  productOverlay.classList.remove('open');
+  productModal.classList.remove('open');
+  productModal.setAttribute('aria-hidden', 'true');
+}
+function updateModalQty() {
+  modalQtyValue.textContent = String(activeQty);
+}
+function updateModalPrice() {
+  productModalPrice.textContent = money(activeVariant.price_cents * activeQty);
+}
+modalQtyInc.addEventListener('click', () => { activeQty += 1; updateModalQty(); updateModalPrice(); });
+modalQtyDec.addEventListener('click', () => { activeQty = Math.max(1, activeQty - 1); updateModalQty(); updateModalPrice(); });
+
+productModalAdd.addEventListener('click', () => {
+  cart[activeVariant.sku] = (cart[activeVariant.sku] || 0) + activeQty;
+  saveCart(cart);
+  renderCart();
+  closeProductModal();
+  openCart();
+});
+
+productModalClose.addEventListener('click', closeProductModal);
+productOverlay.addEventListener('click', closeProductModal);
 
 // Cart panel
 const cartToggle = document.getElementById('cartToggle');
@@ -159,14 +251,14 @@ function renderCart() {
   }
   cartCheckoutBtn.disabled = false;
 
-  cartItemsEl.innerHTML = entries.map(([slug, qty]) => {
-    const product = catalog.find(p => p.slug === slug);
-    if (!product) return '';
+  cartItemsEl.innerHTML = entries.map(([sku, qty]) => {
+    const variant = variantsBySku[sku];
+    if (!variant) return '';
     return `
-      <div class="cart-item" data-slug="${slug}">
-        <span class="cart-item-name">${product.name}</span>
-        <span class="cart-item-price">${money(product.price_cents * qty)}</span>
-        <span class="cart-item-meta">${product.size_label} · ${money(product.price_cents)} each</span>
+      <div class="cart-item" data-sku="${sku}">
+        <span class="cart-item-name">${variant.product.name}</span>
+        <span class="cart-item-price">${money(variant.price_cents * qty)}</span>
+        <span class="cart-item-meta">${variant.mg_label} · ${money(variant.price_cents)} each</span>
         <div class="cart-item-controls">
           <button class="cart-qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
           <span class="cart-qty-value">${qty}</span>
@@ -178,20 +270,20 @@ function renderCart() {
   }).join('');
 
   cartItemsEl.querySelectorAll('.cart-item').forEach(row => {
-    const slug = row.dataset.slug;
+    const sku = row.dataset.sku;
     row.querySelector('[data-action="inc"]').addEventListener('click', () => {
-      cart[slug] = (cart[slug] || 0) + 1;
+      cart[sku] = (cart[sku] || 0) + 1;
       saveCart(cart);
       renderCart();
     });
     row.querySelector('[data-action="dec"]').addEventListener('click', () => {
-      cart[slug] = Math.max(0, (cart[slug] || 0) - 1);
-      if (cart[slug] === 0) delete cart[slug];
+      cart[sku] = Math.max(0, (cart[sku] || 0) - 1);
+      if (cart[sku] === 0) delete cart[sku];
       saveCart(cart);
       renderCart();
     });
     row.querySelector('[data-action="remove"]').addEventListener('click', () => {
-      delete cart[slug];
+      delete cart[sku];
       saveCart(cart);
       renderCart();
     });
@@ -203,7 +295,7 @@ cartCheckoutBtn.addEventListener('click', async () => {
   cartCheckoutBtn.disabled = true;
   cartCheckoutBtn.textContent = 'Redirecting…';
   try {
-    const items = Object.entries(cart).map(([slug, quantity]) => ({ slug, quantity }));
+    const items = Object.entries(cart).map(([sku, quantity]) => ({ sku, quantity }));
     const res = await fetch('/api/checkout/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

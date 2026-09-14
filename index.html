@@ -17,7 +17,7 @@
 <header class="site-header" id="header">
   <div class="container header-inner">
     <a href="#top" class="logo">
-      <span class="logo-mark">U</span>
+      <span class="logo-mark"><svg viewBox="0 0 32 32" class="logo-svg" aria-hidden="true"><polyline points="3,26 11,17 16,20 22,10" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L29 6.5 L23.5 14 Z" fill="#ff2438"/></svg></span>
       <span class="logo-text">UPRISE <span class="accent">LABS</span></span>
     </a>
 
@@ -153,7 +153,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <span class="logo-mark small">U</span>
+      <span class="logo-mark small"><svg viewBox="0 0 32 32" class="logo-svg" aria-hidden="true"><polyline points="3,26 11,17 16,20 22,10" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L29 6.5 L23.5 14 Z" fill="#ff2438"/></svg></span>
       <span class="logo-text">UPRISE <span class="accent">LABS</span></span>
     </div>
     <p class="footer-copy">&copy; <span id="year"></span> Uprise Labs. All rights reserved.</p>
@@ -186,6 +186,40 @@
   </div>
 </aside>
 
+<div class="product-overlay" id="productOverlay"></div>
+<div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true">
+  <button class="product-modal-close" id="productModalClose" aria-label="Close">&times;</button>
+  <div class="product-modal-body">
+    <div class="product-modal-image" id="productModalImage"></div>
+    <div class="product-modal-info">
+      <p class="product-modal-category" id="productModalCategory"></p>
+      <h2 id="productModalName"></h2>
+      <p class="product-modal-lot" id="productModalLot"></p>
+      <p class="product-modal-desc" id="productModalDesc"></p>
+
+      <div class="variant-picker">
+        <span class="variant-label">Select Mg</span>
+        <div class="variant-options" id="variantOptions"></div>
+      </div>
+
+      <div class="qty-picker">
+        <span class="variant-label">Quantity</span>
+        <div class="qty-controls">
+          <button class="cart-qty-btn" id="modalQtyDec" aria-label="Decrease quantity">&minus;</button>
+          <span class="cart-qty-value" id="modalQtyValue">1</span>
+          <button class="cart-qty-btn" id="modalQtyInc" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+
+      <div class="product-modal-footer">
+        <span class="product-modal-price" id="productModalPrice"></span>
+        <button class="btn btn-primary" id="productModalAdd">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

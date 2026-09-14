@@ -14,42 +14,44 @@ function getStripe() {
 }
 
 // POST /api/checkout/session
-// body: { items: [{ slug, quantity }], email? }
+// body: { items: [{ sku, quantity }], email? }
 router.post('/session', async (req, res, next) => {
   const client = await pool.connect();
   try {
     const { items, email } = req.body;
     if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: 'items must be a non-empty array of { slug, quantity }' });
+      return res.status(400).json({ error: 'items must be a non-empty array of { sku, quantity }' });
     }
 
     const stripe = getStripe();
 
     // Always re-price from the database — never trust prices sent by the client.
-    const slugs = items.map((i) => i.slug);
-    const { rows: products } = await client.query(
-      `SELECT id, slug, name, price_cents FROM products WHERE slug = ANY($1) AND active = true`,
-      [slugs]
+    const skus = items.map((i) => i.sku);
+    const { rows: variants } = await client.query(
+      `SELECT v.id, v.sku, v.price_cents, v.mg_label, p.name
+       FROM product_variants v JOIN products p ON p.id = v.product_id
+       WHERE v.sku = ANY($1) AND v.active = true AND p.active = true`,
+      [skus]
     );
-    const bySlug = Object.fromEntries(products.map((p) => [p.slug, p]));
+    const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]));
 
     const lineItems = [];
     const resolvedItems = [];
-    for (const { slug, quantity } of items) {
-      const product = bySlug[slug];
+    for (const { sku, quantity } of items) {
+      const variant = bySku[sku];
       const qty = Number(quantity);
-      if (!product || !Number.isInteger(qty) || qty < 1) {
-        return res.status(400).json({ error: `Invalid item: ${slug}` });
+      if (!variant || !Number.isInteger(qty) || qty < 1) {
+        return res.status(400).json({ error: `Invalid item: ${sku}` });
       }
       lineItems.push({
         quantity: qty,
         price_data: {
           currency: 'usd',
-          unit_amount: product.price_cents,
-          product_data: { name: product.name },
+          unit_amount: variant.price_cents,
+          product_data: { name: `${variant.name} (${variant.mg_label})` },
         },
       });
-      resolvedItems.push({ product_id: product.id, quantity: qty, unit_price_cents: product.price_cents });
+      resolvedItems.push({ variant_id: variant.id, quantity: qty, unit_price_cents: variant.price_cents });
     }
 
     const totalCents = resolvedItems.reduce((sum, i) => sum + i.unit_price_cents * i.quantity, 0);
@@ -71,8 +73,8 @@ router.post('/session', async (req, res, next) => {
     const orderId = orderRows[0].id;
     for (const item of resolvedItems) {
       await client.query(
-        `INSERT INTO order_items (order_id, product_id, quantity, unit_price_cents) VALUES ($1, $2, $3, $4)`,
-        [orderId, item.product_id, item.quantity, item.unit_price_cents]
+        `INSERT INTO order_items (order_id, variant_id, quantity, unit_price_cents) VALUES ($1, $2, $3, $4)`,
+        [orderId, item.variant_id, item.quantity, item.unit_price_cents]
       );
     }
     await client.query('COMMIT');

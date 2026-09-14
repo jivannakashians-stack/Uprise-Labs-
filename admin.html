@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uprise Labs — Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"><svg viewBox="0 0 32 32" class="logo-svg" aria-hidden="true"><polyline points="3,26 11,17 16,20 22,10" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L29 6.5 L23.5 14 Z" fill="#ff2438"/></svg></span>
+      <span class="logo-text">UPRISE <span class="accent">LABS</span></span>
+    </a>
+    <span class="admin-badge">Admin</span>
+    <button class="btn btn-ghost admin-logout" id="logoutBtn" hidden>Log Out</button>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <section class="admin-login" id="loginScreen">
+    <form class="admin-login-card" id="loginForm">
+      <h1>Admin Sign In</h1>
+      <p class="admin-login-sub">Enter the admin password to manage the product catalog.</p>
+      <input type="password" id="passwordInput" placeholder="Password" required autocomplete="current-password">
+      <button type="submit" class="btn btn-primary">Sign In</button>
+      <p class="admin-error" id="loginError"></p>
+    </form>
+  </section>
+
+  <section class="admin-dashboard" id="dashboard" hidden>
+    <div class="admin-toolbar">
+      <h1>Product Catalog</h1>
+      <button class="btn btn-primary" id="newProductBtn">+ New Product</button>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="productTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Lot</th>
+            <th>Variants</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+      </table>
+      <p class="admin-empty" id="productTableEmpty" hidden>No products yet. Add your first one above.</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="product-overlay" id="formOverlay"></div>
+<div class="admin-form-modal" id="formModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <button class="product-modal-close" id="formModalClose" aria-label="Close">&times;</button>
+  <form id="productForm" class="admin-form">
+    <h2 id="formTitle">New Product</h2>
+
+    <div class="admin-field-row">
+      <label>Product Name
+        <input type="text" id="fieldName" required placeholder="e.g. Selank">
+      </label>
+      <label>Category
+        <select id="fieldCategory" required>
+          <option value="Recovery">Recovery</option>
+          <option value="Growth">Growth</option>
+          <option value="Longevity">Longevity</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="admin-field-row">
+      <label>Lot Number
+        <input type="text" id="fieldLot" required placeholder="e.g. UL-07">
+      </label>
+      <label>Certificate of Analysis URL <span class="admin-optional">(optional)</span>
+        <input type="url" id="fieldCoa" placeholder="https://...">
+      </label>
+    </div>
+
+    <label class="admin-field-full">Description
+      <textarea id="fieldDescription" required rows="3" placeholder="Short research-use description..."></textarea>
+    </label>
+
+    <div class="admin-variants">
+      <div class="admin-variants-header">
+        <span class="variant-label">Variants (Mg &amp; Price)</span>
+        <button type="button" class="admin-add-variant" id="addVariantBtn">+ Add Variant</button>
+      </div>
+      <div id="variantRows"></div>
+    </div>
+
+    <label class="admin-field-checkbox">
+      <input type="checkbox" id="fieldActive" checked>
+      Active (visible in storefront)
+    </label>
+
+    <div class="admin-form-footer">
+      <button type="submit" class="btn btn-primary" id="formSubmitBtn">Save Product</button>
+      <p class="admin-error" id="formError"></p>
+    </div>
+  </form>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
