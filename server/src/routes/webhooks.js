@@ -1,6 +1,7 @@
 const express = require('express');
 const Stripe = require('stripe');
 const { pool } = require('../db');
+const { pushOrder } = require('../woocommerce');
 
 const router = express.Router();
 
@@ -25,10 +26,18 @@ router.post('/stripe', async (req, res) => {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
-    await pool.query(
-      `UPDATE orders SET status = 'paid' WHERE stripe_session_id = $1`,
+    const { rows } = await pool.query(
+      `UPDATE orders SET status = 'paid' WHERE stripe_session_id = $1 RETURNING id, email`,
       [session.id]
     );
+    const order = rows[0];
+    if (order) {
+      const { rows: items } = await pool.query(
+        `SELECT sku, quantity FROM order_items WHERE order_id = $1`,
+        [order.id]
+      );
+      await pushOrder({ email: order.email, lineItems: items });
+    }
   }
 
   res.json({ received: true });

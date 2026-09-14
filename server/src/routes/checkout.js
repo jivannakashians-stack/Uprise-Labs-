@@ -1,6 +1,7 @@
 const express = require('express');
 const Stripe = require('stripe');
 const { pool } = require('../db');
+const { getCatalog, findVariantBySku } = require('../woocommerce');
 
 const router = express.Router();
 
@@ -25,20 +26,13 @@ router.post('/session', async (req, res, next) => {
 
     const stripe = getStripe();
 
-    // Always re-price from the database — never trust prices sent by the client.
-    const skus = items.map((i) => i.sku);
-    const { rows: variants } = await client.query(
-      `SELECT v.id, v.sku, v.price_cents, v.mg_label, p.name
-       FROM product_variants v JOIN products p ON p.id = v.product_id
-       WHERE v.sku = ANY($1) AND v.active = true AND p.active = true`,
-      [skus]
-    );
-    const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]));
+    // Always re-price from WooCommerce — never trust prices sent by the client.
+    const catalog = await getCatalog();
 
     const lineItems = [];
     const resolvedItems = [];
     for (const { sku, quantity } of items) {
-      const variant = bySku[sku];
+      const variant = findVariantBySku(catalog, sku);
       const qty = Number(quantity);
       if (!variant || !Number.isInteger(qty) || qty < 1) {
         return res.status(400).json({ error: `Invalid item: ${sku}` });
@@ -48,10 +42,16 @@ router.post('/session', async (req, res, next) => {
         price_data: {
           currency: 'usd',
           unit_amount: variant.price_cents,
-          product_data: { name: `${variant.name} (${variant.mg_label})` },
+          product_data: { name: `${variant.product.name} (${variant.mg_label})` },
         },
       });
-      resolvedItems.push({ variant_id: variant.id, quantity: qty, unit_price_cents: variant.price_cents });
+      resolvedItems.push({
+        sku: variant.sku,
+        product_name: variant.product.name,
+        mg_label: variant.mg_label,
+        quantity: qty,
+        unit_price_cents: variant.price_cents,
+      });
     }
 
     const totalCents = resolvedItems.reduce((sum, i) => sum + i.unit_price_cents * i.quantity, 0);
@@ -73,8 +73,9 @@ router.post('/session', async (req, res, next) => {
     const orderId = orderRows[0].id;
     for (const item of resolvedItems) {
       await client.query(
-        `INSERT INTO order_items (order_id, variant_id, quantity, unit_price_cents) VALUES ($1, $2, $3, $4)`,
-        [orderId, item.variant_id, item.quantity, item.unit_price_cents]
+        `INSERT INTO order_items (order_id, sku, product_name, mg_label, quantity, unit_price_cents)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [orderId, item.sku, item.product_name, item.mg_label, item.quantity, item.unit_price_cents]
       );
     }
     await client.query('COMMIT');

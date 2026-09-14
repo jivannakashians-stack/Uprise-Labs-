@@ -52,6 +52,29 @@
 .admin-login-card input:focus{outline:none;border-color:var(--red-bright);}
 .admin-error{color:var(--red-bright);font-size:0.85rem;min-height:1.2em;margin:0;}
 
+.admin-superseded-banner{
+  background:rgba(224,25,43,0.1);
+  border:1px solid rgba(224,25,43,0.35);
+  border-radius:12px;
+  padding:16px 20px;
+  color:var(--white);
+  font-size:0.88rem;
+  line-height:1.5;
+  margin-bottom:24px;
+}
+.admin-legacy-tag{
+  display:inline-block;
+  vertical-align:middle;
+  font-size:0.7rem;
+  font-weight:800;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  background:var(--grey-dim);
+  color:var(--black);
+  padding:3px 9px;
+  border-radius:999px;
+  margin-left:10px;
+}
 .admin-toolbar{
   display:flex;
   align-items:center;

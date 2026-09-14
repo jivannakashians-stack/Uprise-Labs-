@@ -34,8 +34,13 @@
   </section>
 
   <section class="admin-dashboard" id="dashboard" hidden>
+    <div class="admin-superseded-banner">
+      <strong>Heads up:</strong> the live storefront now sources its catalog from WooCommerce, not from here.
+      Manage products in wp-admin (Products → Add New, with a "Mg" attribute for variations). This console still
+      writes to the old local database, so anything changed here will <em>not</em> appear on the storefront.
+    </div>
     <div class="admin-toolbar">
-      <h1>Product Catalog</h1>
+      <h1>Product Catalog <span class="admin-legacy-tag">Legacy</span></h1>
       <button class="btn btn-primary" id="newProductBtn">+ New Product</button>
     </div>
 

@@ -1,3 +1,6 @@
+-- Legacy: the live storefront now sources its catalog from WooCommerce
+-- (see src/woocommerce.js). These tables remain only for the standalone
+-- admin console (admin.html), which is no longer wired to what customers see.
 CREATE TABLE IF NOT EXISTS products (
   id            SERIAL PRIMARY KEY,
   slug          TEXT UNIQUE NOT NULL,
@@ -29,10 +32,14 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- sku/product_name/mg_label are denormalized (not a local FK) since the product
+-- catalog now lives in WooCommerce, not in the products/product_variants tables below.
 CREATE TABLE IF NOT EXISTS order_items (
   id                SERIAL PRIMARY KEY,
   order_id          INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-  variant_id        INTEGER NOT NULL REFERENCES product_variants(id),
+  sku               TEXT NOT NULL,
+  product_name      TEXT NOT NULL,
+  mg_label          TEXT NOT NULL,
   quantity          INTEGER NOT NULL CHECK (quantity > 0),
   unit_price_cents  INTEGER NOT NULL
 );
