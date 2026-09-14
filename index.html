@@ -72,14 +72,47 @@
     </div>
   </section>
 
-  <section class="section" id="shop">
+  <section class="section shop-section" id="shop">
     <div class="container">
-      <p class="section-eyebrow">Shop</p>
-      <h2 class="section-title">Our research peptide catalog.</h2>
 
-      <div class="grid grid-3" id="productGrid" aria-live="polite">
-        <p class="catalog-status" id="catalogStatus">Loading catalog…</p>
+      <div class="catalog-banner">
+        <p class="section-eyebrow">Full Catalog</p>
+        <h2 class="catalog-banner-title">Shop Research Peptides</h2>
+        <p class="catalog-banner-sub">Browse our full catalog of research compounds, each batch-tested and shipped cold-chain.</p>
+        <div class="catalog-banner-pills">
+          <span class="catalog-pill">Free shipping over $150</span>
+          <span class="catalog-pill">COA published for every batch</span>
+        </div>
       </div>
+
+      <div class="catalog-toolbar">
+        <div class="catalog-search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="13.6" y1="13.6" x2="18" y2="18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="catalogSearch" placeholder="Search peptides (e.g. BPC, CJC, GHK)...">
+        </div>
+        <select id="catalogSort" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+        <button type="button" id="catalogClear" class="catalog-clear">Clear All</button>
+      </div>
+
+      <div class="catalog-layout">
+        <aside class="catalog-sidebar">
+          <p class="catalog-sidebar-title">Category</p>
+          <ul class="catalog-category-list" id="categoryList"></ul>
+        </aside>
+
+        <div class="catalog-main">
+          <p class="catalog-count" id="catalogCount"></p>
+          <div class="grid grid-3" id="productGrid" aria-live="polite">
+            <p class="catalog-status" id="catalogStatus">Loading catalog…</p>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 

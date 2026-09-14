@@ -82,11 +82,55 @@ function priceRange(product) {
   const min = Math.min(...prices), max = Math.max(...prices);
   return min === max ? money(min) : `${money(min)} – ${money(max)}`;
 }
+function cheapestVariant(product) {
+  return product.variants.reduce((a, b) => (b.price_cents < a.price_cents ? b : a));
+}
+
+const catalogState = { search: '', category: 'All', sort: 'featured' };
+
+function getVisibleCatalog() {
+  const term = catalogState.search.trim().toLowerCase();
+  let list = catalog.filter(p => {
+    const matchesCategory = catalogState.category === 'All' || p.category === catalogState.category;
+    const matchesSearch = !term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term);
+    return matchesCategory && matchesSearch;
+  });
+
+  if (catalogState.sort === 'price-asc') {
+    list = [...list].sort((a, b) => cheapestVariant(a).price_cents - cheapestVariant(b).price_cents);
+  } else if (catalogState.sort === 'price-desc') {
+    list = [...list].sort((a, b) => cheapestVariant(b).price_cents - cheapestVariant(a).price_cents);
+  } else if (catalogState.sort === 'name') {
+    list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  return list;
+}
+
+const CART_ICON_SVG = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h2l1.6 9.6a1.6 1.6 0 0 0 1.6 1.4h6.4a1.6 1.6 0 0 0 1.6-1.3L17 6.5H5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="17" r="1.1" fill="currentColor"/><circle cx="14" cy="17" r="1.1" fill="currentColor"/></svg>`;
+
+function renderCategoryList() {
+  const list = document.getElementById('categoryList');
+  const categories = ['All', ...new Set(catalog.map(p => p.category))];
+  list.innerHTML = categories.map(cat => {
+    const count = cat === 'All' ? catalog.length : catalog.filter(p => p.category === cat).length;
+    return `<li><button type="button" class="${cat === catalogState.category ? 'active' : ''}" data-category="${cat}">${cat} <span class="cat-count">${count}</span></button></li>`;
+  }).join('');
+
+  list.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      catalogState.category = btn.dataset.category;
+      renderCatalog();
+    });
+  });
+}
 
 function renderCatalog() {
   const grid = document.getElementById('productGrid');
+  const countEl = document.getElementById('catalogCount');
+
   if (catalog.length === 0) {
     grid.innerHTML = '<p class="catalog-status">No products available right now.</p>';
+    if (countEl) countEl.textContent = '';
     return;
   }
 
@@ -95,18 +139,33 @@ function renderCatalog() {
     product.variants.forEach(v => { variantsBySku[v.sku] = { ...v, product }; });
   });
 
-  grid.innerHTML = catalog.map(p => `
+  renderCategoryList();
+
+  const visible = getVisibleCatalog();
+  if (countEl) countEl.textContent = `${visible.length} product${visible.length === 1 ? '' : 's'}`;
+
+  if (visible.length === 0) {
+    grid.innerHTML = '<p class="catalog-status">No products match your search.</p>';
+    return;
+  }
+
+  grid.innerHTML = visible.map(p => `
     <article class="card reveal in-view" data-slug="${p.slug}">
       <div class="card-thumb">${renderVialSVG({ name: p.name, mgLabel: p.variants[0]?.mg_label || '', lotNumber: p.lot_number, category: p.category })}</div>
       <div class="card-body">
+        <div class="card-badges">
+          ${p.coa_url ? '<span class="card-badge coa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>COA Verified</span>' : ''}
+          <span class="card-badge">Ships 24h</span>
+        </div>
         <div class="card-index">Lot #${p.lot_number}</div>
         <h3>${p.name}</h3>
         <p class="card-tag">Lyophilized Powder · ${p.category}</p>
         <p>${p.description}</p>
-        <div class="card-footer">
-          <span class="card-price-range">${priceRange(p)}</span>
-          <button class="add-to-cart" data-slug="${p.slug}">View Options</button>
-        </div>
+        <div class="card-stock"><span class="card-stock-dot"></span> In Stock</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-price-range">${priceRange(p)}</span>
+        <button class="add-to-cart" data-slug="${p.slug}">${CART_ICON_SVG} Add to Cart</button>
       </div>
     </article>
   `).join('');
@@ -114,7 +173,35 @@ function renderCatalog() {
   grid.querySelectorAll('.card').forEach(card => {
     card.addEventListener('click', () => openProductModal(card.dataset.slug));
   });
+  grid.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const product = catalog.find(p => p.slug === btn.dataset.slug);
+      const variant = cheapestVariant(product);
+      cart[variant.sku] = (cart[variant.sku] || 0) + 1;
+      saveCart(cart);
+      renderCart();
+      openCart();
+    });
+  });
 }
+
+document.getElementById('catalogSearch').addEventListener('input', (e) => {
+  catalogState.search = e.target.value;
+  renderCatalog();
+});
+document.getElementById('catalogSort').addEventListener('change', (e) => {
+  catalogState.sort = e.target.value;
+  renderCatalog();
+});
+document.getElementById('catalogClear').addEventListener('click', () => {
+  catalogState.search = '';
+  catalogState.category = 'All';
+  catalogState.sort = 'featured';
+  document.getElementById('catalogSearch').value = '';
+  document.getElementById('catalogSort').value = 'featured';
+  renderCatalog();
+});
 
 async function loadCatalog() {
   const status = document.getElementById('catalogStatus');
