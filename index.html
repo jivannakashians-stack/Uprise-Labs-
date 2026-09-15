@@ -214,10 +214,41 @@
       <span>Subtotal</span>
       <span id="cartSubtotal">$0.00</span>
     </div>
-    <button class="btn btn-primary cart-checkout" id="cartCheckout">Checkout</button>
+    <button class="btn btn-primary cart-checkout" id="cartCheckout">Pay with Card</button>
+    <button class="btn btn-ghost cart-checkout-zelle" id="cartCheckoutZelle">Pay with Zelle</button>
     <p class="cart-error" id="cartError"></p>
   </div>
 </aside>
+
+<div class="product-overlay" id="zelleOverlay"></div>
+<div class="zelle-modal" id="zelleModal" role="dialog" aria-modal="true" aria-label="Zelle payment instructions" aria-hidden="true">
+  <button class="product-modal-close" id="zelleModalClose" aria-label="Close">&times;</button>
+  <div class="zelle-modal-body">
+    <p class="zelle-eyebrow">Manual Payment</p>
+    <h2>Send payment via Zelle</h2>
+    <p class="zelle-sub">Your order is saved and on hold. Send the exact amount below from your bank's Zelle option, then we'll confirm and ship — usually within one business day.</p>
+
+    <div class="zelle-field">
+      <span class="zelle-label">Send to</span>
+      <span class="zelle-value" id="zelleRecipient"></span>
+    </div>
+    <div class="zelle-field">
+      <span class="zelle-label">Recipient name</span>
+      <span class="zelle-value" id="zelleRecipientName"></span>
+    </div>
+    <div class="zelle-field">
+      <span class="zelle-label">Amount</span>
+      <span class="zelle-value zelle-amount" id="zelleAmount"></span>
+    </div>
+    <div class="zelle-field">
+      <span class="zelle-label">Memo / reference</span>
+      <span class="zelle-value zelle-reference" id="zelleReference"></span>
+    </div>
+
+    <p class="zelle-note">Include the reference above in the memo so we can match your payment to this order. Orders ship once payment is confirmed.</p>
+    <button class="btn btn-primary" id="zelleDone">Done</button>
+  </div>
+</div>
 
 <div class="product-overlay" id="productOverlay"></div>
 <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true">

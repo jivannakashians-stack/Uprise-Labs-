@@ -303,6 +303,7 @@ const cartItemsEl = document.getElementById('cartItems');
 const cartCountEl = document.getElementById('cartCount');
 const cartSubtotalEl = document.getElementById('cartSubtotal');
 const cartCheckoutBtn = document.getElementById('cartCheckout');
+const cartCheckoutZelleBtn = document.getElementById('cartCheckoutZelle');
 const cartErrorEl = document.getElementById('cartError');
 
 function openCart() {
@@ -329,9 +330,11 @@ function renderCart() {
   if (entries.length === 0) {
     cartItemsEl.innerHTML = '<p class="cart-empty">Your cart is empty.</p>';
     cartCheckoutBtn.disabled = true;
+    cartCheckoutZelleBtn.disabled = true;
     return;
   }
   cartCheckoutBtn.disabled = false;
+  cartCheckoutZelleBtn.disabled = false;
 
   cartItemsEl.innerHTML = entries.map(([sku, qty]) => {
     const variant = variantsBySku[sku];
@@ -389,7 +392,60 @@ cartCheckoutBtn.addEventListener('click', async () => {
   } catch (err) {
     cartErrorEl.textContent = err.message || 'Something went wrong starting checkout.';
     cartCheckoutBtn.disabled = false;
-    cartCheckoutBtn.textContent = 'Checkout';
+    cartCheckoutBtn.textContent = 'Pay with Card';
+  }
+});
+
+// ---------- Zelle (manual payment) ----------
+
+const zelleOverlay = document.getElementById('zelleOverlay');
+const zelleModal = document.getElementById('zelleModal');
+const zelleModalClose = document.getElementById('zelleModalClose');
+const zelleDoneBtn = document.getElementById('zelleDone');
+
+function openZelleModal() {
+  zelleOverlay.classList.add('open');
+  zelleModal.classList.add('open');
+  zelleModal.setAttribute('aria-hidden', 'false');
+}
+function closeZelleModal() {
+  zelleOverlay.classList.remove('open');
+  zelleModal.classList.remove('open');
+  zelleModal.setAttribute('aria-hidden', 'true');
+}
+zelleModalClose.addEventListener('click', closeZelleModal);
+zelleOverlay.addEventListener('click', closeZelleModal);
+zelleDoneBtn.addEventListener('click', closeZelleModal);
+
+cartCheckoutZelleBtn.addEventListener('click', async () => {
+  cartErrorEl.textContent = '';
+  cartCheckoutZelleBtn.disabled = true;
+  cartCheckoutZelleBtn.textContent = 'Placing order…';
+  try {
+    const items = Object.entries(cart).map(([sku, quantity]) => ({ sku, quantity }));
+    const res = await fetch('/api/checkout/zelle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not place order');
+
+    document.getElementById('zelleRecipient').textContent = data.zelleRecipient;
+    document.getElementById('zelleRecipientName').textContent = data.zelleRecipientName;
+    document.getElementById('zelleAmount').textContent = money(data.totalCents);
+    document.getElementById('zelleReference').textContent = data.reference;
+
+    cart = {};
+    saveCart(cart);
+    renderCart();
+    closeCart();
+    openZelleModal();
+  } catch (err) {
+    cartErrorEl.textContent = err.message || 'Something went wrong placing the order.';
+  } finally {
+    cartCheckoutZelleBtn.disabled = false;
+    cartCheckoutZelleBtn.textContent = 'Pay with Zelle';
   }
 });
 

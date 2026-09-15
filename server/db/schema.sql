@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS product_variants (
 CREATE TABLE IF NOT EXISTS orders (
   id                 SERIAL PRIMARY KEY,
   stripe_session_id  TEXT UNIQUE,
+  payment_method     TEXT NOT NULL DEFAULT 'stripe' CHECK (payment_method IN ('stripe', 'zelle')),
   email              TEXT,
   status             TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed')),
   total_cents        INTEGER NOT NULL,
