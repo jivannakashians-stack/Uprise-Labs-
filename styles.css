@@ -468,7 +468,7 @@ h1,h2,h3,p{margin:0;}
   padding:14px 0;
   border-bottom:1px solid var(--border);
 }
-.card-thumb .vial-svg{height:100%;max-height:190px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,0.18));}
+.card-thumb .vial-photo{height:100%;max-height:190px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,0.18));}
 .card-body{padding:22px 24px 0;}
 .card-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
 .card-badge{
@@ -848,7 +848,7 @@ h1,h2,h3,p{margin:0;}
   padding:32px;
   min-height:280px;
 }
-.product-modal-image .vial-svg{height:100%;max-height:400px;width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.2));}
+.product-modal-image .vial-photo{height:100%;max-height:400px;width:auto;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.2));}
 .product-modal-info{padding:44px 36px 32px;}
 .product-modal-category{
   font-size:0.78rem;

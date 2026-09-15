@@ -151,7 +151,7 @@ function renderCatalog() {
 
   grid.innerHTML = visible.map(p => `
     <article class="card reveal in-view" data-slug="${p.slug}">
-      <div class="card-thumb">${renderVialSVG({ name: p.name, mgLabel: p.variants[0]?.mg_label || '', lotNumber: p.lot_number, category: p.category })}</div>
+      <div class="card-thumb"><img class="vial-photo" src="images/vial-product.png" alt="${p.name} research peptide vial"></div>
       <div class="card-body">
         <div class="card-badges">
           ${p.coa_url ? '<span class="card-badge coa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8l4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>COA Verified</span>' : ''}
@@ -245,9 +245,7 @@ function openProductModal(slug) {
   activeVariant = product.variants[0];
   activeQty = 1;
 
-  productModalImage.innerHTML = renderVialSVG({
-    name: product.name, mgLabel: activeVariant.mg_label, lotNumber: product.lot_number, category: product.category,
-  });
+  productModalImage.innerHTML = `<img class="vial-photo" src="images/vial-product.png" alt="${product.name} research peptide vial">`;
   productModalCategory.textContent = product.category;
   productModalName.textContent = product.name;
   productModalLot.textContent = `Lot #${product.lot_number} · Lyophilized Powder`;
@@ -260,9 +258,6 @@ function openProductModal(slug) {
     btn.addEventListener('click', () => {
       activeVariant = product.variants.find(v => v.sku === btn.dataset.sku);
       variantOptionsEl.querySelectorAll('.variant-pill').forEach(b => b.classList.toggle('selected', b === btn));
-      productModalImage.innerHTML = renderVialSVG({
-        name: product.name, mgLabel: activeVariant.mg_label, lotNumber: product.lot_number, category: product.category,
-      });
       updateModalPrice();
     });
   });
