@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uprise Labs — Checkout</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="checkout.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<div class="ru-banner">FOR LABORATORY &amp; RESEARCH USE ONLY — NOT FOR HUMAN OR ANIMAL CONSUMPTION</div>
+
+<header class="site-header checkout-header" id="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark"><svg viewBox="0 0 32 32" class="logo-svg" aria-hidden="true"><polyline points="3,26 11,17 16,20 22,10" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L29 6.5 L23.5 14 Z" fill="#ff2438"/></svg></span>
+      <span class="logo-text">UPRISE <span class="accent">LABS</span></span>
+    </a>
+    <a href="/#shop" class="checkout-back">&larr; Back to Shop</a>
+  </div>
+</header>
+
+<main class="checkout-main">
+  <div class="container checkout-layout">
+
+    <div class="checkout-form-col">
+      <h1>Checkout</h1>
+      <p class="checkout-cancelled-note" id="cancelledNote" hidden>Your card payment was cancelled. Your cart is still here — try again below.</p>
+
+      <form id="checkoutForm">
+        <section class="checkout-section">
+          <h2>Contact</h2>
+          <label class="field">Email
+            <input type="email" id="fieldEmail" required autocomplete="email">
+          </label>
+        </section>
+
+        <section class="checkout-section">
+          <h2>Shipping Address</h2>
+          <div class="field-row">
+            <label class="field">First name
+              <input type="text" id="fieldFirstName" required autocomplete="given-name">
+            </label>
+            <label class="field">Last name
+              <input type="text" id="fieldLastName" required autocomplete="family-name">
+            </label>
+          </div>
+          <label class="field">Address
+            <input type="text" id="fieldAddress1" required autocomplete="address-line1" placeholder="Street address">
+          </label>
+          <label class="field">Apartment, suite, etc. <span class="field-optional">(optional)</span>
+            <input type="text" id="fieldAddress2" autocomplete="address-line2">
+          </label>
+          <div class="field-row field-row-3">
+            <label class="field">City
+              <input type="text" id="fieldCity" required autocomplete="address-level2">
+            </label>
+            <label class="field">State
+              <input type="text" id="fieldState" required autocomplete="address-level1" placeholder="e.g. CA">
+            </label>
+            <label class="field">ZIP
+              <input type="text" id="fieldPostalCode" required autocomplete="postal-code">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">Country
+              <input type="text" id="fieldCountry" value="United States" autocomplete="country-name">
+            </label>
+            <label class="field">Phone <span class="field-optional">(optional)</span>
+              <input type="tel" id="fieldPhone" autocomplete="tel">
+            </label>
+          </div>
+        </section>
+
+        <section class="checkout-section">
+          <h2>Payment Method</h2>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="card" checked>
+            <span class="payment-option-label">
+              <strong>Card</strong>
+              <span>Secure checkout via Stripe</span>
+            </span>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="zelle">
+            <span class="payment-option-label">
+              <strong>Zelle</strong>
+              <span>Manual transfer — order held until payment is confirmed</span>
+            </span>
+          </label>
+        </section>
+
+        <button type="submit" class="btn btn-primary checkout-submit" id="checkoutSubmit">Continue</button>
+        <p class="checkout-error" id="checkoutError"></p>
+      </form>
+    </div>
+
+    <aside class="checkout-summary-col">
+      <div class="checkout-summary">
+        <h2>Order Summary</h2>
+        <div id="summaryItems" class="summary-items"></div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span id="summaryTotal">$0.00</span>
+        </div>
+        <p class="summary-note">Shipping calculated and confirmed at fulfillment. Cold-chain packaging on every order.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="container">
+    <div class="checkout-confirmation" id="zelleConfirmation" hidden>
+      <p class="zelle-eyebrow">Order Placed — Manual Payment</p>
+      <h2>Send payment via Zelle</h2>
+      <p class="zelle-sub">Your order is saved and on hold. Send the exact amount below from your bank's Zelle option, then we'll confirm and ship — usually within one business day.</p>
+
+      <div class="zelle-field">
+        <span class="zelle-label">Send to</span>
+        <span class="zelle-value" id="zelleRecipient"></span>
+      </div>
+      <div class="zelle-field">
+        <span class="zelle-label">Recipient name</span>
+        <span class="zelle-value" id="zelleRecipientName"></span>
+      </div>
+      <div class="zelle-field">
+        <span class="zelle-label">Amount</span>
+        <span class="zelle-value zelle-amount" id="zelleAmount"></span>
+      </div>
+      <div class="zelle-field">
+        <span class="zelle-label">Memo / reference</span>
+        <span class="zelle-value zelle-reference" id="zelleReference"></span>
+      </div>
+
+      <p class="zelle-note">Include the reference above in the memo so we can match your payment to this order.</p>
+      <a href="/" class="btn btn-primary">Continue Shopping</a>
+    </div>
+  </div>
+</main>
+
+<script src="checkout.js"></script>
+</body>
+</html>

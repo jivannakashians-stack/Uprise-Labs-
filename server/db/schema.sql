@@ -24,13 +24,22 @@ CREATE TABLE IF NOT EXISTS product_variants (
 );
 
 CREATE TABLE IF NOT EXISTS orders (
-  id                 SERIAL PRIMARY KEY,
-  stripe_session_id  TEXT UNIQUE,
-  payment_method     TEXT NOT NULL DEFAULT 'stripe' CHECK (payment_method IN ('stripe', 'zelle')),
-  email              TEXT,
-  status             TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed')),
-  total_cents        INTEGER NOT NULL,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+  id                     SERIAL PRIMARY KEY,
+  stripe_session_id      TEXT UNIQUE,
+  payment_method         TEXT NOT NULL DEFAULT 'stripe' CHECK (payment_method IN ('stripe', 'zelle')),
+  email                  TEXT,
+  status                 TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed')),
+  total_cents            INTEGER NOT NULL,
+  shipping_first_name    TEXT NOT NULL,
+  shipping_last_name     TEXT NOT NULL,
+  shipping_phone         TEXT,
+  shipping_address1      TEXT NOT NULL,
+  shipping_address2      TEXT,
+  shipping_city          TEXT NOT NULL,
+  shipping_state         TEXT NOT NULL,
+  shipping_postal_code   TEXT NOT NULL,
+  shipping_country       TEXT NOT NULL DEFAULT 'US',
+  created_at             TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- sku/product_name/mg_label are denormalized (not a local FK) since the product

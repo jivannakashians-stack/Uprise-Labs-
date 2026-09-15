@@ -27,7 +27,10 @@ router.post('/stripe', async (req, res) => {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     const { rows } = await pool.query(
-      `UPDATE orders SET status = 'paid' WHERE stripe_session_id = $1 RETURNING id, email`,
+      `UPDATE orders SET status = 'paid' WHERE stripe_session_id = $1
+       RETURNING id, email, shipping_first_name, shipping_last_name, shipping_phone,
+         shipping_address1, shipping_address2, shipping_city, shipping_state,
+         shipping_postal_code, shipping_country`,
       [session.id]
     );
     const order = rows[0];
@@ -36,7 +39,18 @@ router.post('/stripe', async (req, res) => {
         `SELECT sku, quantity FROM order_items WHERE order_id = $1`,
         [order.id]
       );
-      await pushOrder({ email: order.email, lineItems: items });
+      const shipping = {
+        firstName: order.shipping_first_name,
+        lastName: order.shipping_last_name,
+        phone: order.shipping_phone,
+        address1: order.shipping_address1,
+        address2: order.shipping_address2,
+        city: order.shipping_city,
+        state: order.shipping_state,
+        postalCode: order.shipping_postal_code,
+        country: order.shipping_country,
+      };
+      await pushOrder({ email: order.email, shipping, lineItems: items });
     }
   }
 
