@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS orders (
   email                  TEXT,
   status                 TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed')),
   total_cents            INTEGER NOT NULL,
+  shipping_method        TEXT NOT NULL DEFAULT 'standard',
+  shipping_cents         INTEGER NOT NULL DEFAULT 0,
   shipping_first_name    TEXT NOT NULL,
   shipping_last_name     TEXT NOT NULL,
   shipping_phone         TEXT,

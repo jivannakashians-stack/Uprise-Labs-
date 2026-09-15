@@ -2,6 +2,7 @@ const express = require('express');
 const Stripe = require('stripe');
 const { pool } = require('../db');
 const { pushOrder } = require('../woocommerce');
+const { shippingLabelFor } = require('../shipping');
 
 const router = express.Router();
 
@@ -28,7 +29,8 @@ router.post('/stripe', async (req, res) => {
     const session = event.data.object;
     const { rows } = await pool.query(
       `UPDATE orders SET status = 'paid' WHERE stripe_session_id = $1
-       RETURNING id, email, shipping_first_name, shipping_last_name, shipping_phone,
+       RETURNING id, email, shipping_method, shipping_cents,
+         shipping_first_name, shipping_last_name, shipping_phone,
          shipping_address1, shipping_address2, shipping_city, shipping_state,
          shipping_postal_code, shipping_country`,
       [session.id]
@@ -50,7 +52,12 @@ router.post('/stripe', async (req, res) => {
         postalCode: order.shipping_postal_code,
         country: order.shipping_country,
       };
-      await pushOrder({ email: order.email, shipping, lineItems: items });
+      const shippingMethod = {
+        id: order.shipping_method,
+        label: shippingLabelFor(order.shipping_method),
+        price_cents: order.shipping_cents,
+      };
+      await pushOrder({ email: order.email, shipping, shippingMethod, lineItems: items });
     }
   }
 

@@ -32,16 +32,31 @@
       <h1>Checkout</h1>
       <p class="checkout-cancelled-note" id="cancelledNote" hidden>Your card payment was cancelled. Your cart is still here — try again below.</p>
 
-      <form id="checkoutForm">
-        <section class="checkout-section">
-          <h2>Contact</h2>
+      <!-- Step 1: Shipping Address -->
+      <section class="checkout-step is-active" id="step1">
+        <div class="step-header">
+          <span class="step-num" id="step1Num">1</span>
+          <h2>Shipping Address</h2>
+        </div>
+
+        <div class="step-summary" id="step1Summary" hidden>
+          <div class="step-summary-grid">
+            <div>
+              <span class="step-summary-label">Address</span>
+              <p id="step1SummaryAddress"></p>
+            </div>
+            <div>
+              <span class="step-summary-label">Contact</span>
+              <p id="step1SummaryContact"></p>
+            </div>
+          </div>
+          <button type="button" class="step-edit" data-edit="1">Edit</button>
+        </div>
+
+        <div class="step-body" id="step1Body">
           <label class="field">Email
             <input type="email" id="fieldEmail" required autocomplete="email">
           </label>
-        </section>
-
-        <section class="checkout-section">
-          <h2>Shipping Address</h2>
           <div class="field-row">
             <label class="field">First name
               <input type="text" id="fieldFirstName" required autocomplete="given-name">
@@ -69,16 +84,49 @@
           </div>
           <div class="field-row">
             <label class="field">Country
-              <input type="text" id="fieldCountry" value="United States" autocomplete="country-name">
+              <input type="text" id="fieldCountry" value="United States" readonly aria-readonly="true">
             </label>
             <label class="field">Phone <span class="field-optional">(optional)</span>
               <input type="tel" id="fieldPhone" autocomplete="tel">
             </label>
           </div>
-        </section>
+          <p class="step-error" id="step1Error"></p>
+          <button type="button" class="btn btn-primary step-continue" id="step1Continue">Continue to Delivery</button>
+        </div>
+      </section>
 
-        <section class="checkout-section">
+      <!-- Step 2: Delivery Method -->
+      <section class="checkout-step is-locked" id="step2">
+        <div class="step-header">
+          <span class="step-num" id="step2Num">2</span>
+          <h2>Delivery Method</h2>
+        </div>
+
+        <div class="step-summary" id="step2Summary" hidden>
+          <div>
+            <span class="step-summary-label">Method</span>
+            <p id="step2SummaryMethod"></p>
+          </div>
+          <button type="button" class="step-edit" data-edit="2">Edit</button>
+        </div>
+
+        <div class="step-body" id="step2Body" hidden>
+          <p class="free-shipping-note" id="freeShippingNote"></p>
+          <div class="free-shipping-bar"><div class="free-shipping-fill" id="freeShippingFill"></div></div>
+          <div id="shippingMethods" class="shipping-methods"></div>
+          <p class="step-error" id="step2Error"></p>
+          <button type="button" class="btn btn-primary step-continue" id="step2Continue">Continue to Payment</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Payment Method -->
+      <section class="checkout-step is-locked" id="step3">
+        <div class="step-header">
+          <span class="step-num" id="step3Num">3</span>
           <h2>Payment Method</h2>
+        </div>
+
+        <div class="step-body" id="step3Body" hidden>
           <label class="payment-option">
             <input type="radio" name="paymentMethod" value="card" checked>
             <span class="payment-option-label">
@@ -93,22 +141,41 @@
               <span>Manual transfer — order held until payment is confirmed</span>
             </span>
           </label>
-        </section>
 
-        <button type="submit" class="btn btn-primary checkout-submit" id="checkoutSubmit">Continue</button>
-        <p class="checkout-error" id="checkoutError"></p>
-      </form>
+          <button type="button" class="btn btn-primary checkout-submit" id="checkoutSubmit">Secure Checkout</button>
+          <p class="step-error" id="checkoutError"></p>
+        </div>
+      </section>
     </div>
 
     <aside class="checkout-summary-col">
       <div class="checkout-summary">
         <h2>Order Summary</h2>
         <div id="summaryItems" class="summary-items"></div>
+
+        <div class="addon-card" id="addonCard" hidden>
+          <div class="addon-thumb"><img src="images/vial-product.png" alt=""></div>
+          <div class="addon-info">
+            <span class="addon-required">Recommended</span>
+            <strong id="addonName"></strong>
+            <span class="addon-meta" id="addonMeta"></span>
+          </div>
+          <button type="button" class="addon-add" id="addonAdd">Add</button>
+        </div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="summaryShipping">—</span>
+        </div>
         <div class="summary-row summary-total">
           <span>Total</span>
           <span id="summaryTotal">$0.00</span>
         </div>
-        <p class="summary-note">Shipping calculated and confirmed at fulfillment. Cold-chain packaging on every order.</p>
+        <p class="summary-note">Cold-chain packaging on every order. Shipping confirmed once payment is placed.</p>
       </div>
     </aside>
 

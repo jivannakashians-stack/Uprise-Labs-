@@ -1,3 +1,5 @@
+[hidden]{display:none !important;}
+
 .checkout-header{position:fixed;top:34px;left:0;right:0;}
 .checkout-back{
   margin-left:auto;
@@ -26,12 +28,82 @@
   margin-bottom:24px;
 }
 
-.checkout-section{
-  padding:28px 0;
-  border-top:1px solid var(--border);
+/* ---------- Steps ---------- */
+.checkout-step{
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--black-card);
+  margin-bottom:16px;
+  overflow:hidden;
+  transition:opacity .2s var(--ease);
 }
-.checkout-section:first-of-type{border-top:none;padding-top:0;}
-.checkout-section h2{font-size:1rem;font-weight:800;margin-bottom:18px;text-transform:uppercase;letter-spacing:0.04em;color:var(--grey);}
+.checkout-step.is-locked{opacity:0.5;}
+.step-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:20px 24px;
+}
+.step-num{
+  width:26px;height:26px;
+  border-radius:50%;
+  background:var(--black-soft);
+  border:1px solid var(--border);
+  color:var(--white);
+  font-size:0.82rem;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.checkout-step.is-complete .step-num{
+  background:#2be078;
+  border-color:#2be078;
+  color:transparent;
+  position:relative;
+}
+.checkout-step.is-complete .step-num::before{
+  content:'✓';
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#0a1a0f;
+  font-size:0.9rem;
+}
+.step-header h2{font-size:1.05rem;font-weight:800;}
+
+.step-body{padding:0 24px 24px;}
+.step-summary{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 24px 22px;
+}
+.step-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;}
+.step-summary-label{
+  display:block;
+  font-size:0.72rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  color:var(--grey-dim);
+  margin-bottom:6px;
+}
+.step-summary p{font-size:0.88rem;color:var(--white);line-height:1.5;}
+.step-edit{
+  background:none;
+  border:none;
+  color:var(--red-bright);
+  font-size:0.85rem;
+  font-weight:700;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.step-edit:hover{text-decoration:underline;}
 
 .field{
   display:flex;
@@ -47,15 +119,57 @@
   padding:12px 14px;
   border-radius:9px;
   border:1px solid var(--border);
-  background:var(--black-card);
+  background:var(--black-soft);
   color:var(--white);
   font-size:0.92rem;
   font-family:inherit;
 }
 .field input:focus{outline:none;border-color:var(--red-bright);}
+.field input:read-only{color:var(--grey-dim);cursor:default;}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 .field-row-3{grid-template-columns:1.4fr 0.8fr 0.8fr;}
 
+.step-continue{width:100%;margin-top:8px;}
+.step-error{color:var(--red-bright);font-size:0.85rem;margin:12px 0 0;min-height:1.2em;}
+
+/* ---------- Free shipping progress ---------- */
+.free-shipping-note{font-size:0.88rem;color:var(--grey);margin-bottom:10px;}
+.free-shipping-note strong{color:#2be078;}
+.free-shipping-bar{
+  height:6px;
+  border-radius:999px;
+  background:var(--black-soft);
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.free-shipping-fill{
+  height:100%;
+  background:linear-gradient(90deg,#2be078,#1fb862);
+  border-radius:999px;
+  transition:width .3s var(--ease);
+}
+
+/* ---------- Shipping method options ---------- */
+.shipping-methods{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+.shipping-method{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  cursor:pointer;
+  transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+.shipping-method:has(input:checked){border-color:var(--red-bright);background:rgba(224,25,43,0.06);}
+.shipping-method input{accent-color:var(--red-bright);}
+.shipping-method-info{flex:1;display:flex;flex-direction:column;gap:2px;}
+.shipping-method-info strong{font-size:0.92rem;color:var(--white);}
+.shipping-method-info span{font-size:0.8rem;color:var(--grey-dim);}
+.shipping-method-price{font-weight:800;font-size:0.95rem;font-variant-numeric:tabular-nums;flex-shrink:0;}
+.shipping-method-price.free{color:#2be078;}
+
+/* ---------- Payment ---------- */
 .payment-option{
   display:flex;
   align-items:flex-start;
@@ -75,8 +189,8 @@
 
 .checkout-submit{width:100%;margin-top:8px;}
 .checkout-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
-.checkout-error{color:var(--red-bright);font-size:0.88rem;margin:14px 0 0;min-height:1.2em;}
 
+/* ---------- Order summary ---------- */
 .checkout-summary{
   background:var(--black-card);
   border:1px solid var(--border);
@@ -87,10 +201,63 @@
 }
 .checkout-summary h2{font-size:0.95rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--grey);margin-bottom:18px;}
 .summary-items{display:flex;flex-direction:column;gap:16px;margin-bottom:20px;}
-.summary-item{display:flex;justify-content:space-between;gap:12px;font-size:0.88rem;}
+.summary-item{display:flex;gap:12px;align-items:center;font-size:0.88rem;}
+.summary-item-thumb{
+  width:44px;height:44px;
+  border-radius:8px;
+  background:#f4f2ee;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.summary-item-thumb img{width:100%;height:100%;object-fit:contain;}
+.summary-item-body{flex:1;}
 .summary-item-name{font-weight:700;color:var(--white);}
 .summary-item-meta{color:var(--grey-dim);font-size:0.8rem;}
 .summary-item-price{font-weight:700;font-variant-numeric:tabular-nums;flex-shrink:0;}
+
+.addon-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  border:1px dashed rgba(224,25,43,0.4);
+  border-radius:12px;
+  background:rgba(224,25,43,0.05);
+  margin-bottom:20px;
+}
+.addon-thumb{
+  width:44px;height:44px;
+  border-radius:8px;
+  background:#f4f2ee;
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.addon-thumb img{width:100%;height:100%;object-fit:contain;}
+.addon-info{flex:1;display:flex;flex-direction:column;gap:2px;}
+.addon-required{
+  font-size:0.68rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  color:var(--red-bright);
+}
+.addon-info strong{font-size:0.88rem;color:var(--white);}
+.addon-meta{font-size:0.78rem;color:var(--grey-dim);}
+.addon-add{
+  background:var(--red-bright);
+  color:#fff;
+  border:none;
+  padding:8px 16px;
+  border-radius:999px;
+  font-size:0.8rem;
+  font-weight:700;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.addon-add:hover{background:var(--red);}
+
 .summary-row{
   display:flex;
   justify-content:space-between;
@@ -101,6 +268,7 @@
 .summary-total{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--red-bright);}
 .summary-note{color:var(--grey-dim);font-size:0.78rem;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
 
+/* ---------- Zelle confirmation ---------- */
 .checkout-confirmation{
   max-width:520px;
   margin:32px auto 0;
@@ -129,5 +297,5 @@
 @media (max-width: 900px){
   .checkout-layout{grid-template-columns:1fr;}
   .checkout-summary{position:static;}
-  .field-row,.field-row-3{grid-template-columns:1fr;}
+  .field-row,.field-row-3,.step-summary-grid{grid-template-columns:1fr;}
 }

@@ -136,13 +136,25 @@ function wooAddresses(shipping, email) {
   };
 }
 
+function wooShippingLines(shippingMethod) {
+  if (!shippingMethod) return {};
+  return {
+    shipping_lines: [{
+      method_id: shippingMethod.id,
+      method_title: shippingMethod.label,
+      total: (shippingMethod.price_cents / 100).toFixed(2),
+    }],
+  };
+}
+
 // Creates a corresponding order in WooCommerce so paid Stripe orders show up in
 // wp-admin for fulfillment and inventory. Best-effort: failures are logged, not thrown,
 // so a WooCommerce outage never blocks the customer's already-completed payment.
-async function pushOrder({ email, shipping, lineItems }) {
+async function pushOrder({ email, shipping, shippingMethod, lineItems }) {
   await createWooOrder({
     status: 'processing',
     ...wooAddresses(shipping, email),
+    ...wooShippingLines(shippingMethod),
     line_items: lineItems.map((item) => ({ sku: item.sku, quantity: item.quantity })),
     set_paid: true,
   });
@@ -151,10 +163,11 @@ async function pushOrder({ email, shipping, lineItems }) {
 // Creates a WooCommerce order for a manual/offline payment method (e.g. Zelle) as
 // "on-hold" — WooCommerce's built-in status for orders awaiting payment confirmation —
 // instead of marking it paid, since there's no processor confirming receipt.
-async function pushManualOrder({ email, shipping, lineItems, note }) {
+async function pushManualOrder({ email, shipping, shippingMethod, lineItems, note }) {
   await createWooOrder({
     status: 'on-hold',
     ...wooAddresses(shipping, email),
+    ...wooShippingLines(shippingMethod),
     line_items: lineItems.map((item) => ({ sku: item.sku, quantity: item.quantity })),
     set_paid: false,
     customer_note: note,

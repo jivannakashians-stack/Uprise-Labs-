@@ -2,6 +2,7 @@ const express = require('express');
 const Stripe = require('stripe');
 const { pool } = require('../db');
 const { getCatalog, findVariantBySku, pushOrder, pushManualOrder } = require('../woocommerce');
+const { SHIPPING_METHODS, FREE_SHIPPING_THRESHOLD_CENTS, resolveShipping } = require('../shipping');
 
 const router = express.Router();
 
@@ -13,6 +14,10 @@ function getStripe() {
   }
   return new Stripe(process.env.STRIPE_SECRET_KEY);
 }
+
+router.get('/shipping-methods', (req, res) => {
+  res.json({ methods: SHIPPING_METHODS, freeShippingThresholdCents: FREE_SHIPPING_THRESHOLD_CENTS });
+});
 
 // Re-prices the submitted items against WooCommerce — never trust prices sent by the client.
 async function resolveItems(items) {
@@ -41,8 +46,8 @@ async function resolveItems(items) {
     });
   }
 
-  const totalCents = resolvedItems.reduce((sum, i) => sum + i.unit_price_cents * i.quantity, 0);
-  return { resolvedItems, totalCents };
+  const itemsTotalCents = resolvedItems.reduce((sum, i) => sum + i.unit_price_cents * i.quantity, 0);
+  return { resolvedItems, itemsTotalCents };
 }
 
 const REQUIRED_SHIPPING_FIELDS = ['firstName', 'lastName', 'address1', 'city', 'state', 'postalCode'];
@@ -73,17 +78,19 @@ function validateShipping(shipping) {
   };
 }
 
-async function insertOrder(client, { paymentMethod, stripeSessionId, email, totalCents, resolvedItems, shipping }) {
+async function insertOrder(client, { paymentMethod, stripeSessionId, email, totalCents, resolvedItems, shipping, shippingMethod }) {
   const { rows: orderRows } = await client.query(
     `INSERT INTO orders (
        stripe_session_id, payment_method, email, status, total_cents,
+       shipping_method, shipping_cents,
        shipping_first_name, shipping_last_name, shipping_phone,
        shipping_address1, shipping_address2, shipping_city, shipping_state,
        shipping_postal_code, shipping_country
-     ) VALUES ($1, $2, $3, 'pending', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+     ) VALUES ($1, $2, $3, 'pending', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
      RETURNING id`,
     [
       stripeSessionId || null, paymentMethod, email || null, totalCents,
+      shippingMethod.id, shippingMethod.price_cents,
       shipping.firstName, shipping.lastName, shipping.phone || null,
       shipping.address1, shipping.address2 || null, shipping.city, shipping.state,
       shipping.postalCode, shipping.country,
@@ -101,14 +108,16 @@ async function insertOrder(client, { paymentMethod, stripeSessionId, email, tota
 }
 
 // POST /api/checkout/session — card payment via Stripe Checkout.
-// body: { items: [{ sku, quantity }], email, shipping }
+// body: { items: [{ sku, quantity }], email, shipping, shippingMethodId }
 router.post('/session', async (req, res, next) => {
   const client = await pool.connect();
   try {
     const stripe = getStripe();
-    const { resolvedItems, totalCents } = await resolveItems(req.body.items);
+    const { resolvedItems, itemsTotalCents } = await resolveItems(req.body.items);
     const shipping = validateShipping(req.body.shipping);
+    const shippingMethod = resolveShipping(req.body.shippingMethodId, itemsTotalCents);
     const email = req.body.email;
+    const totalCents = itemsTotalCents + shippingMethod.price_cents;
 
     const lineItems = resolvedItems.map((item) => ({
       quantity: item.quantity,
@@ -118,6 +127,14 @@ router.post('/session', async (req, res, next) => {
         product_data: { name: `${item.product_name} (${item.mg_label})` },
       },
     }));
+    lineItems.push({
+      quantity: 1,
+      price_data: {
+        currency: 'usd',
+        unit_amount: shippingMethod.price_cents,
+        product_data: { name: `Shipping — ${shippingMethod.label}` },
+      },
+    });
 
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
     const session = await stripe.checkout.sessions.create({
@@ -129,7 +146,7 @@ router.post('/session', async (req, res, next) => {
     });
 
     await client.query('BEGIN');
-    await insertOrder(client, { paymentMethod: 'stripe', stripeSessionId: session.id, email, totalCents, resolvedItems, shipping });
+    await insertOrder(client, { paymentMethod: 'stripe', stripeSessionId: session.id, email, totalCents, resolvedItems, shipping, shippingMethod });
     await client.query('COMMIT');
 
     res.json({ url: session.url });
@@ -144,7 +161,7 @@ router.post('/session', async (req, res, next) => {
 // POST /api/checkout/zelle — manual payment: no processor, no webhook. The order is
 // created pending and pushed to WooCommerce as "on-hold" so staff can confirm the
 // Zelle transfer manually in wp-admin before it ships.
-// body: { items: [{ sku, quantity }], email, shipping }
+// body: { items: [{ sku, quantity }], email, shipping, shippingMethodId }
 router.post('/zelle', async (req, res, next) => {
   const client = await pool.connect();
   try {
@@ -155,18 +172,21 @@ router.post('/zelle', async (req, res, next) => {
       throw err;
     }
 
-    const { resolvedItems, totalCents } = await resolveItems(req.body.items);
+    const { resolvedItems, itemsTotalCents } = await resolveItems(req.body.items);
     const shipping = validateShipping(req.body.shipping);
+    const shippingMethod = resolveShipping(req.body.shippingMethodId, itemsTotalCents);
     const email = req.body.email;
+    const totalCents = itemsTotalCents + shippingMethod.price_cents;
 
     await client.query('BEGIN');
-    const orderId = await insertOrder(client, { paymentMethod: 'zelle', email, totalCents, resolvedItems, shipping });
+    const orderId = await insertOrder(client, { paymentMethod: 'zelle', email, totalCents, resolvedItems, shipping, shippingMethod });
     await client.query('COMMIT');
 
     const reference = `UL-${orderId}`;
     await pushManualOrder({
       email,
       shipping,
+      shippingMethod,
       lineItems: resolvedItems,
       note: `Awaiting Zelle payment. Reference ${reference}. Total $${(totalCents / 100).toFixed(2)}.`,
     });
