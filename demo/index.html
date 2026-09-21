@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uprise Labs — Precision Research Peptides</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div id="verify-gate">
+  <div class="verify-card" id="verify-card">
+    <img src="images/logo.webp" alt="Uprise Labs" style="width:68px;height:68px;object-fit:contain;">
+    <div class="stack" style="gap:14px;align-items:center;text-align:center;">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Age &amp; research verification</div>
+      <h1 style="font-size:28px;color:var(--color-dark-text);">Before you enter.</h1>
+      <p style="font-size:14px;line-height:1.6;color:var(--color-dark-text-secondary);max-width:380px;">Uprise Labs sells research chemicals for laboratory and in vitro use only. Please confirm the following before continuing.</p>
+    </div>
+    <div class="verify-checks">
+      <label class="verify-check-row" for="age-check">
+        <input class="verify-checkbox" id="age-check" type="checkbox">
+        <span class="verify-check-label">I am at least 21 years of age.</span>
+      </label>
+      <label class="verify-check-row" for="researcher-check">
+        <input class="verify-checkbox" id="researcher-check" type="checkbox">
+        <span class="verify-check-label">I am a qualified researcher, laboratory, or research organization purchasing these products solely for legitimate scientific research, and not for human or animal consumption.</span>
+      </label>
+    </div>
+    <div class="verify-actions">
+      <button class="button-primary button-block" id="enter-site-btn" type="button" disabled>Enter Site</button>
+      <button class="button-secondary button-block" id="decline-btn" type="button" style="color:var(--color-dark-text-secondary);border-color:var(--color-dark-border);">I Do Not Qualify</button>
+    </div>
+    <p class="verify-fine-print">By entering, you certify the above statements are true and accurate. Products sold by Uprise Labs are not intended for human or veterinary use. See our Terms of Sale for details.</p>
+    <div class="verify-decline" id="verify-decline">
+      <h2 style="font-size:20px;color:var(--color-dark-text);">Access restricted.</h2>
+      <p style="font-size:13px;line-height:1.6;color:var(--color-dark-text-secondary);">You must be at least 21 years old and a qualified researcher purchasing for legitimate scientific research to access this site.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ruo-strip"><span class="ruo-strip-text">For laboratory research use only — not for human or animal use</span></div>
+<header class="site-header">
+  <a href="index.html" class="brand-mark">
+    <span class="brand-word brand-word-accent">Uprise</span>
+    <span class="brand-word brand-word-dark">Labs</span>
+  </a>
+  <nav class="nav-row">
+    <a href="index.html" class="nav-link active">Home</a>
+    <a href="catalog.html" class="nav-link">Catalog</a>
+    <a href="affiliate.html" class="nav-link">Affiliate</a>
+    <a href="coas.html" class="nav-link">COAs</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" type="button" aria-label="Search the catalog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </button>
+    <a href="catalog.html" class="button-primary">View Catalog</a>
+    <button class="nav-trigger" aria-label="Open menu">
+      <span class="nav-trigger-bar"></span><span class="nav-trigger-bar"></span><span class="nav-trigger-bar"></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="hero-molecule">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow" style="color:#ff8992;"><span class="eyebrow-dot" style="background:#ff8992;"></span>For in vitro research use only</div>
+        <h1>Precision research peptides, verified before they ship.</h1>
+        <p style="font-size:17px;line-height:1.6;max-width:460px;color:rgba(255,255,255,.82);">Uprise Labs sources every peptide from GMP-audited manufacturers and sends each batch to an independent lab for HPLC and mass spec testing. The certificate for your exact lot posts before your order leaves the building.</p>
+        <div class="row button-row-mobile" style="gap:16px;">
+          <a href="catalog.html" class="button-primary">Shop peptides</a>
+          <a href="coas.html" class="button-secondary" style="color:#fff;border-color:rgba(255,255,255,.4);">Look up a COA</a>
+        </div>
+      </div>
+      <div class="hero-figure-wrap">
+        <svg viewBox="0 0 900 700" role="img" aria-label="Illustration of a peptide chain">
+          <defs>
+            <radialGradient id="nodeGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ff9aa1"></stop>
+              <stop offset="45%" stop-color="#d81f2e"></stop>
+              <stop offset="100%" stop-color="#530c12"></stop>
+            </radialGradient>
+            <linearGradient id="stickGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9a1620"></stop>
+              <stop offset="100%" stop-color="#3a070c"></stop>
+            </linearGradient>
+          </defs>
+          <g stroke="url(#stickGrad)" stroke-width="7" stroke-linecap="round">
+            <line x1="120" y1="600" x2="235" y2="515"></line>
+            <line x1="235" y1="515" x2="300" y2="565"></line>
+            <line x1="300" y1="565" x2="410" y2="470"></line>
+            <line x1="410" y1="470" x2="480" y2="520"></line>
+            <line x1="480" y1="520" x2="590" y2="400"></line>
+            <line x1="590" y1="400" x2="660" y2="450"></line>
+            <line x1="660" y1="450" x2="760" y2="320"></line>
+            <line x1="760" y1="320" x2="830" y2="370"></line>
+            <line x1="410" y1="470" x2="382" y2="360"></line>
+            <line x1="590" y1="400" x2="560" y2="292"></line>
+            <line x1="760" y1="320" x2="702" y2="240"></line>
+          </g>
+          <g fill="url(#nodeGrad)">
+            <circle cx="120" cy="600" r="34"></circle>
+            <circle cx="235" cy="515" r="28"></circle>
+            <circle cx="300" cy="565" r="24"></circle>
+            <circle cx="410" cy="470" r="32"></circle>
+            <circle cx="480" cy="520" r="22"></circle>
+            <circle cx="590" cy="400" r="34"></circle>
+            <circle cx="660" cy="450" r="24"></circle>
+            <circle cx="760" cy="320" r="38"></circle>
+            <circle cx="830" cy="370" r="20"></circle>
+            <circle cx="382" cy="360" r="15"></circle>
+            <circle cx="560" cy="292" r="17"></circle>
+            <circle cx="702" cy="240" r="15"></circle>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-inner">
+      <h2 style="font-size:30px;max-width:640px;">Independently tested research compounds.</h2>
+      <div class="feature-stack">
+        <div class="feature-stack-item">
+          <h3 class="feature-stack-title">Independently tested</h3>
+          <p class="text-secondary" style="font-size:15px;line-height:1.6;">Every compound we sell is manufactured and tested to strict standards for consistency, purity, and reliability before it reaches a lab bench.</p>
+        </div>
+        <div class="feature-stack-item">
+          <h3 class="feature-stack-title">Third-party verified</h3>
+          <p class="text-secondary" style="font-size:15px;line-height:1.6;">Each batch is independently tested by an accredited laboratory. Certificates of analysis are posted under the lot number, ready for review before and after you order.</p>
+        </div>
+        <div class="feature-stack-item">
+          <h3 class="feature-stack-title">Research use only</h3>
+          <p class="text-secondary" style="font-size:15px;line-height:1.6;">Every product sold through Uprise Labs is intended for laboratory and in vitro research. Not for human or veterinary use.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section section-alt">
+    <div class="section-inner">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;">
+        <h2 style="font-size:34px;">Popular peptides.</h2>
+        <a href="catalog.html" class="button-secondary">View full catalog</a>
+      </div>
+      <div class="row wrap-tablet wrap-mobile" style="gap:24px;">
+        <div class="card-product" style="flex:1 1 0;">
+          <div style="padding:12px 12px 0;"><span class="badge-sale">Sale</span></div>
+          <div class="card-product-media"><img src="images/vial-product.png" alt="GL-3-P-R research vial"></div>
+          <div class="card-product-body">
+            <span class="text-muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;">Specialty</span>
+            <h3 style="font-size:17px;text-transform:none;">GL-3-P-R</h3>
+            <span style="font-family:var(--font-display);font-size:20px;">$68</span>
+          </div>
+        </div>
+        <div class="card-product" style="flex:1 1 0;">
+          <div style="padding:12px 12px 0;"><span class="badge-sale">Sale</span></div>
+          <div class="card-product-media"><img src="images/vial-product.png" alt="BPC-157 research vial"></div>
+          <div class="card-product-body">
+            <span class="text-muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;">Growth &amp; Repair</span>
+            <h3 style="font-size:17px;text-transform:none;">BPC-157</h3>
+            <span style="font-family:var(--font-display);font-size:20px;">$54</span>
+          </div>
+        </div>
+        <div class="card-product" style="flex:1 1 0;">
+          <div class="card-product-media"><img src="images/vial-product.png" alt="Ipamorelin research vial"></div>
+          <div class="card-product-body">
+            <span class="text-muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;">GH Secretagogues</span>
+            <h3 style="font-size:17px;text-transform:none;">Ipamorelin</h3>
+            <span style="font-family:var(--font-display);font-size:20px;">$49</span>
+          </div>
+        </div>
+        <div class="card-product" style="flex:1 1 0;">
+          <div class="card-product-media"><img src="images/vial-product.png" alt="Epithalon research vial"></div>
+          <div class="card-product-body">
+            <span class="text-muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;">Longevity &amp; Cognitive</span>
+            <h3 style="font-size:17px;text-transform:none;">Epithalon</h3>
+            <span style="font-family:var(--font-display);font-size:20px;">$72</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust-band">
+    <div class="trust-band-item">
+      <span class="trust-band-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9"></path></svg></span>
+      <span class="trust-band-title">Verified &gt;99% Purity</span>
+      <p class="trust-band-text">Every compound is tested by HPLC and mass spectrometry to confirm purity and molecular identity before it ships.</p>
+    </div>
+    <div class="trust-band-item">
+      <span class="trust-band-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="7" width="13" height="9"></rect><path d="M14 10h4l3 3v3h-7z"></path><circle cx="6" cy="18" r="1.6"></circle><circle cx="17" cy="18" r="1.6"></circle></svg></span>
+      <span class="trust-band-title">Cold-Chain Shipping</span>
+      <p class="trust-band-text">Orders leave our Denver facility in temperature-appropriate packaging with tracking on every shipment.</p>
+    </div>
+    <div class="trust-band-item">
+      <span class="trust-band-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"></path><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H5a1 1 0 0 0-1 1z"></path><path d="M20 13v4a2 2 0 0 1-2 2h-1v-6h2a1 1 0 0 1 1 1z"></path></svg></span>
+      <span class="trust-band-title">Dedicated Support</span>
+      <p class="trust-band-text">Reach a real person for sourcing, documentation, or compound questions. No scripts, no chatbots.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-inner about-row" style="flex-direction:row;gap:64px;align-items:flex-start;">
+      <div class="stack" style="flex:1 1 0;gap:20px;">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>About Uprise Labs</div>
+        <h2 style="font-size:32px;">Built by people who've filled out a COA request themselves.</h2>
+        <div class="stack" style="gap:6px;">
+          <h3 style="font-size:14px;">About us</h3>
+          <p class="text-secondary" style="font-size:15px;line-height:1.6;">Uprise Labs supplies laboratory-grade peptides sourced through established partnerships with GMP-audited manufacturers. We work directly with accredited testing labs so every batch has documentation behind it, not just a label.</p>
+        </div>
+        <div class="stack" style="gap:6px;">
+          <h3 style="font-size:14px;">Who we serve</h3>
+          <p class="text-secondary" style="font-size:15px;line-height:1.6;">We work with independent researchers, university labs, and research organizations that need consistent, well-documented compounds and don't have time to chase down paperwork after the fact.</p>
+        </div>
+        <a href="coas.html" class="button-primary" style="width:fit-content;">See a sample COA</a>
+      </div>
+      <div class="stack" style="flex:1 1 0;">
+        <div class="hero-figure" style="height:420px;"><img src="images/vial-product.png" alt="Uprise Labs research vial detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section section-alt">
+    <div class="section-inner" style="max-width:900px;">
+      <h2 style="font-size:34px;">Frequently asked questions.</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question"><span>Are your products for human use?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">No. Every compound we sell is intended strictly for laboratory and in vitro research. None of it is approved for human or veterinary use.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>Do you provide dosing information?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">No. We don't provide dosing guidance because our products aren't intended for use in humans or animals. Protocol questions should go through your institution's research procedures.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>Do you provide COAs?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">Yes. Every batch is tested by an independent lab and posted on our COAs page under its lot number before it ships.</p></div>
+        </div>
+        <div class="faq-item open">
+          <button class="faq-question"><span>How are orders shipped?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">Orders ship in temperature-appropriate packaging with tracking on every shipment. Most orders leave our Denver facility within one business day.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>What payment methods do you accept?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">We accept major credit cards and ACH transfers for wholesale and institutional accounts.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question"><span>Can I get a bulk or institutional quote?</span><span class="faq-icon"><svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><svg class="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button>
+          <div class="faq-answer"><p class="faq-answer-text">Yes. Email wholesale@upriselabs.com or use the affiliate program for recurring institutional pricing.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cta-band">
+      <div class="stack" style="gap:8px;max-width:620px;">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Partner program</div>
+        <h2 style="font-size:28px;">Send us qualified researchers. We'll pay you for it.</h2>
+      </div>
+      <a href="affiliate.html" class="button-primary">See affiliate terms</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <img src="images/logo.webp" alt="Uprise Labs" style="width:80px;height:80px;object-fit:contain;">
+      <p style="font-size:14px;line-height:1.6;color:var(--color-dark-text-secondary);">Peptides sourced from GMP-audited manufacturers and verified by an independent lab before they ship. Sold for research use only.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Site</span>
+      <a href="index.html" class="footer-link">Home</a>
+      <a href="catalog.html" class="footer-link">Catalog</a>
+      <a href="affiliate.html" class="footer-link">Affiliate Program</a>
+      <a href="coas.html" class="footer-link">Certificates of Analysis</a>
+      <a href="contact.html" class="footer-link">Contact</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Categories</span>
+      <a href="catalog.html" class="footer-link">Growth &amp; Repair</a>
+      <a href="catalog.html" class="footer-link">Metabolic</a>
+      <a href="catalog.html" class="footer-link">GH Secretagogues</a>
+      <a href="catalog.html" class="footer-link">Longevity &amp; Cognitive</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Contact</span>
+      <span class="footer-link">orders@upriselabs.com</span>
+      <span class="footer-link">lab@upriselabs.com</span>
+      <span class="footer-link">+1 (720) 555-0148</span>
+      <span class="footer-link">Denver, Colorado</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-legal">© 2026 Uprise Labs LLC. All research compounds are sold strictly for laboratory research use only. Not for human or veterinary use. Not a drug, food, dietary supplement, or cosmetic under FDA regulations.</span>
+    <span class="footer-legal">Privacy — Terms — COA Policy</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
