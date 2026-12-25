@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkout | UPRISE Labs</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon-48.png" sizes="48x48">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon-96.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261205b">
+  <link rel="stylesheet" href="assets/css/static.css?v=20261218nav">
+</head>
+<body class="ul-body">
+  <div class="ul-co">
+    <header class="ul-nav ul-nav--more">
+      <a class="ul-nav__brand" href="index.html" aria-label="UPRISE Labs home"><img alt="UPRISE Labs" class="ul-nav__logo" src="assets/brand/uprise-logo.png"></a>
+      <nav aria-label="Primary" class="ul-nav__links">
+        <a class="ul-nav__link" href="index.html#catalog">Catalog</a>
+        <a class="ul-nav__link" href="bundles/">Bundles</a>
+        <a class="ul-nav__link" href="coa-library">COA library</a>
+        <a class="ul-nav__link" href="affiliate.html">Affiliates</a>
+        <details class="ul-nav__more">
+          <summary class="ul-nav__link ul-nav__more-toggle">More</summary>
+          <div class="ul-nav__more-menu">
+            <a class="ul-nav__more-link" href="index.html#shipping">Shipping</a>
+            <a class="ul-nav__more-link" href="index.html#faq">FAQ</a>
+            <a class="ul-nav__more-link" href="research/">Research</a>
+            <a class="ul-nav__more-link" href="contact.html">Support</a>
+          </div>
+        </details>
+      </nav>
+      <div class="ul-nav__actions">
+        <button class="ul-account-button ul-search-button" type="button" aria-label="Search products" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg></button>
+        <a class="ul-account-button" href="account.html" aria-label="Account" title="Account"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+        <button aria-label="Open cart, 0 items" class="ul-cart-button" type="button">
+          <span class="ul-cart-button__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span>
+          <span class="ul-cart-button__count">0</span>
+        </button>
+        <button aria-controls="ul-nav-menu" aria-expanded="false" aria-label="Open menu" class="ul-nav__toggle" type="button"><span aria-hidden="true" class="ul-nav__burger"></span></button>
+      </div>
+      <nav aria-label="Mobile" class="ul-nav__menu" id="ul-nav-menu" style="display:none">
+        <a class="ul-nav__menu-link" href="index.html#catalog">Catalog</a>
+        <a class="ul-nav__menu-link" href="bundles/">Bundles</a>
+        <a class="ul-nav__menu-link" href="coa-library">COA library</a>
+        <a class="ul-nav__menu-link" href="affiliate.html">Affiliates</a>
+        <p class="ul-nav__menu-label">More</p>
+        <a class="ul-nav__menu-link" href="index.html#shipping">Shipping</a>
+        <a class="ul-nav__menu-link" href="index.html#faq">FAQ</a>
+        <a class="ul-nav__menu-link" href="research/">Research</a>
+        <a class="ul-nav__menu-link" href="contact.html">Support</a>
+      </nav>
+    </header>
+
+    <main class="ul-co__main">
+      <div class="ul-co__trust"><span>Secure 256-bit SSL</span><span>Discreet, tracked shipping</span><span>Ships in 24h</span></div>
+      <h1 class="ul-co__title">Checkout.</h1>
+
+      <div class="ul-co__grid">
+        <form class="ul-co__form" id="checkout-form" novalidate>
+          <section class="ul-co__section">
+            <header class="ul-co__section-head"><span class="ul-co__num">1</span><h2>Contact</h2></header>
+            <div class="ul-co__section-body">
+              <label class="ul-field"><span>Email address*</span><input id="co-email" autocomplete="email" required type="email"></label>
+              <label class="ul-field"><span>How did you hear about us? (optional)</span><select id="co-heard" style="padding-right:2.2rem;background:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230C0C0E' stroke-width='1.5'/%3E%3C/svg%3E&quot;) no-repeat right 0.8rem center">
+                <option value="">Choose one</option>
+                <option value="instagram">Instagram</option>
+                <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube</option>
+                <option value="x">X (Twitter)</option>
+                <option value="reddit">Reddit</option>
+                <option value="ad">An ad</option>
+                <option value="google">Google or another search engine</option>
+                <option value="ai">ChatGPT or another AI assistant</option>
+                <option value="friend">A friend or colleague</option>
+                <option value="creator">A creator or affiliate</option>
+                <option value="email">An email from us</option>
+                <option value="other">Somewhere else</option>
+              </select></label>
+            </div>
+          </section>
+
+          <section class="ul-co__section">
+            <header class="ul-co__section-head"><span class="ul-co__num">2</span><h2>Shipping details</h2></header>
+            <div class="ul-co__section-body">
+              <div class="ul-co__row">
+                <label class="ul-field"><span>First name*</span><input id="co-first" autocomplete="given-name" required></label>
+                <label class="ul-field"><span>Last name*</span><input id="co-last" autocomplete="family-name" required></label>
+              </div>
+              <label class="ul-field"><span>Country / region</span><select disabled><option>United States (US)</option></select></label>
+              <label class="ul-field"><span>Street address*</span><input id="co-street" autocomplete="address-line1" required></label>
+              <label class="ul-field"><span>Apartment, suite, unit, etc. (optional)</span><input id="co-apartment" autocomplete="address-line2"></label>
+              <div class="ul-co__row">
+                <label class="ul-field"><span>Town / city*</span><input id="co-city" autocomplete="address-level2" required></label>
+                <label class="ul-field"><span>State*</span><input id="co-state" autocomplete="address-level1" required></label>
+              </div>
+              <div class="ul-co__row">
+                <label class="ul-field"><span>ZIP code*</span><input id="co-zip" autocomplete="postal-code" inputmode="numeric" required></label>
+                <label class="ul-field"><span>Phone*</span><input id="co-phone" autocomplete="tel" required type="tel"></label>
+              </div>
+              <label class="ul-field ul-field--check"><input id="co-consent" type="checkbox" required><span>I confirm these compounds are for laboratory research use only, not for human or veterinary use.</span></label>
+            </div>
+          </section>
+
+          <section class="ul-co__section">
+            <header class="ul-co__section-head"><span class="ul-co__num">3</span><h2>Payment</h2></header>
+            <div class="ul-co__section-body">
+              <fieldset class="ul-co__methods">
+                <legend>Payment method</legend>
+                <label class="ul-co__method"><input checked type="radio" name="paymethod" value="card"><span>Card / Bank (invoice by email)</span></label>
+              </fieldset>
+              <p class="ul-co__stripe-off">Card payments are being activated. Place your order and our lab team will email your invoice and payment link.</p>
+              <p class="ul-field__error" id="checkout-error" style="display:none"></p>
+              <label class="ul-field ul-field--check"><input id="co-terms" type="checkbox" required><span>I agree to the <a href="terms.html">terms and conditions</a> and the <a href="shipping-returns.html">shipping &amp; returns policy</a>. The <a href="privacy.html">privacy policy</a> applies.</span></label>
+              <button class="ul-band-cta" id="checkout-submit" type="submit">Place order request</button>
+              <p class="ul-co__secure">Encrypted &amp; secure, protected with 256-bit SSL.</p>
+            </div>
+          </section>
+        </form>
+
+        <aside class="ul-co__summary" aria-label="Order summary">
+          <button aria-expanded="false" class="ul-co__summary-toggle" type="button" onclick="var b=this.parentElement.querySelector('.ul-co__summary-body');var o=b.getAttribute('data-open')==='true';b.setAttribute('data-open', o?'false':'true');this.setAttribute('aria-expanded', o?'false':'true')"><span>Order summary</span><span aria-hidden="true">+</span></button>
+          <div class="ul-co__summary-body" data-open="true">
+            <ul class="ul-co__items" id="checkout-items"></ul>
+            <div class="ul-co__totals">
+              <p><span>Subtotal</span><span id="checkout-subtotal">$0.00</span></p>
+              <p class="ul-co__discount" id="checkout-discount" style="display:none"><span>Discount (UPRISE25)</span><span>-</span></p>
+              <p class="ul-co__discount" id="checkout-paydisc" style="display:none"><span>Zelle discount</span><span>-</span></p>
+              <p><span>Shipping</span><span id="checkout-shipping">$0.00</span></p>
+              <p class="ul-co__grand"><span>Total</span><span id="checkout-total">$0.00</span></p>
+            </div>
+            <div class="ul-upsell" id="checkout-upsell" hidden></div>
+            <div class="ul-drawer__promo">
+              <input id="checkout-promo" aria-label="Promo code" placeholder="Promo code" value="">
+              <button id="checkout-promo-apply" type="button">Apply</button>
+            </div>
+            <p class="ul-drawer__promo-ok" id="checkout-promo-ok" style="display:none"></p>
+            <fieldset class="ul-co__ship">
+              <legend>Shipping method</legend>
+              <label class="ul-co__ship-option"><input checked name="ship" type="radio" value="standard"><span>Standard tracked, 2-5 days<small>$9.95 · Free over $150</small></span></label>
+              <label class="ul-co__ship-option"><input name="ship" type="radio" value="overnight"><span>Overnight<small>$39.95</small></span></label>
+            </fieldset>
+          </div>
+        </aside>
+      </div>
+
+      <ul class="ul-co__badges"><li>Discreet shipping</li><li>Ships in 24h</li><li>Tracked &amp; insured</li></ul>
+    </main>
+
+    <div class="ul-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Order cart">
+      <button aria-label="Close cart" class="ul-drawer__close" type="button">Close</button>
+      <h2 class="ul-drawer__title">Your order.</h2>
+      <ul class="ul-drawer__lines" id="cart-lines"></ul>
+      <p class="ul-drawer__promo-ok" id="drawer-promo-ok">UPRISE25 applied · 25% off first orders</p>
+      <p class="ul-drawer__total">Subtotal <span id="drawer-subtotal">$0.00</span></p>
+      <p class="ul-drawer__total ul-drawer__total--due">Total <span id="drawer-total">$0.00</span></p>
+      <a class="ul-drawer__checkout-link" href="checkout.html"><span>Back to checkout</span></a>
+    </div>
+  </div>
+  <script src="assets/js/data.js?v=20261207t"></script>
+  <script src="assets/js/app.js?v=20261225b"></script>
+  <script src="assets/js/nav.js?v=20261218" defer></script>
+</body>
+</html>
