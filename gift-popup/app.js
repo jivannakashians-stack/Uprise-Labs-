@@ -371,16 +371,22 @@
     if (drawer && !keepDrawerClosed) drawer.classList.add("ul-drawer--open");
   }
 
-  /* ---------- free shipping gift claimed in the homepage popup (rules in api/gift.php; the server applies it) ---------- */
-  var GIFT_KEY = "uprise_gift_v1";
-  var gift = null; // { name, value, min } while one is waiting for this visitor
+  /* ---------- free gift claimed in the homepage popup (rules in api/gift.php; the server adds it to the order) ---------- */
+  var GIFT_KEY = "uprise_gift_v2"; // v1 = the free shipping gift of Dec 25 2026
+  var gift = null; // { product, option, name, value, min } while one is waiting for this visitor
   try { gift = JSON.parse(localStorage.getItem(GIFT_KEY)); } catch (e) {}
   function setGift(g) {
     gift = g || null;
     try { if (gift) localStorage.setItem(GIFT_KEY, JSON.stringify(gift)); else localStorage.removeItem(GIFT_KEY); } catch (e) {}
     updateCartUI();
   }
-  function giftShips() { return !!gift && cart.length > 0 && cartSubtotal() >= gift.min; } // counts products before any code
+  // "" = no gift, "short" = order still under the minimum, "out" = none left right now, "in" = comes with this order.
+  function giftState() {
+    if (!gift || !cart.length) return "";
+    if (stockFor(gift.product, gift.option) - inCart(gift.product, gift.option) < 1) return "out";
+    return cartSubtotal() < gift.min ? "short" : "in"; // counts products before any code
+  }
+  function giftName() { return gift.name + " " + gift.option; }
   function loadGift() {
     postForm("api/handle.php", { action: "gift_status" }, function (res) { setGift(res.gift); }, function () {});
   }
@@ -389,7 +395,7 @@
     appliedPromo = readPromo();
     account.loaded = false;
     setGift(ev.detail.gift);
-    if (ev.detail.say) notice("Your free shipping is saved. It kicks in by itself at " + money(gift.min).replace(".00", "") + ".", 7000);
+    if (ev.detail.say) notice("Your free " + giftName() + " is saved. It goes in your cart at " + money(gift.min).replace(".00", "") + ".", 7000);
   });
 
   /* ---------- checkout suggestion: Recon Solution for peptide orders ---------- */
@@ -402,7 +408,7 @@
     var hasIt = cart.some(function (l) { return l.product === UPSELL_ID; });
     var hasPeptide = cart.some(function (l) { return l.product !== UPSELL_ID; });
     var inStock = p.options.filter(function (o) { return stockFor(p.id, o.label) > 0; });
-    if (hasIt || !hasPeptide || !inStock.length) { box.hidden = true; box.innerHTML = ""; return; }
+    if (hasIt || !hasPeptide || !inStock.length || (gift && gift.product === UPSELL_ID && giftState() !== "out")) { box.hidden = true; box.innerHTML = ""; return; }
     var opt = inStock.find(function (o) { return o.label === upsellOpt; }) || inStock[0];
     upsellOpt = opt.label;
     box.innerHTML =
@@ -451,6 +457,9 @@
         "</div>";
       list.appendChild(li);
     });
+    if (giftState() === "in") list.insertAdjacentHTML("beforeend", '<li class="ul-drawer__line"><div class="ul-drawer__line-info">' +
+      '<span class="ul-drawer__line-name">' + esc(giftName()) + '</span><span class="ul-line-total"><s>' + money(gift.value) + "</s> Free</span></div>" +
+      '<p class="ul-line-note">Your free gift</p></li>');
     $all("[data-inc]", list).forEach(function (b) {
       b.addEventListener("click", function () { changeQty(b.dataset.inc, 1); });
     });
@@ -498,16 +507,17 @@
         anchor.parentNode.insertBefore(bar, anchor);
       }
       if (!cart.length) { bar.hidden = true; return; }
-      // With the gift, the finish line is its minimum instead of the usual free-shipping amount.
-      var byGift = !!gift && cartPayable() < FREE_SHIP_OVER;
-      var goal = byGift ? gift.min : FREE_SHIP_OVER, have = byGift ? cartSubtotal() : cartPayable();
+      // The gift comes first: its minimum is lower than free shipping, and counts products before any code.
+      var toGift = giftState() === "short";
+      var goal = toGift ? gift.min : FREE_SHIP_OVER, have = toGift ? cartSubtotal() : cartPayable();
       var left = round2(goal - have);
       var pct = Math.max(0, Math.min(100, have / goal * 100));
       bar.hidden = false;
       bar.classList.toggle("ul-freeship--done", left <= 0);
       bar.innerHTML = '<p class="ul-freeship__text">' +
-        (left > 0 ? "You're <strong>" + money(left) + "</strong> away from " + (byGift ? "your free shipping gift" : "free shipping")
-                  : "<strong>Free standard shipping</strong> " + (byGift ? "is on: your gift" : "unlocked")) +
+        (left > 0 ? "You're <strong>" + money(left) + "</strong> away from " + (toGift ? "your free " + esc(giftName()) : "free shipping")
+                  : "<strong>Free standard shipping</strong> unlocked") +
+        (giftState() === "out" ? "<br>Your free " + esc(giftName()) + " is out of stock. It stays saved for a later order." : "") +
         '</p><div class="ul-freeship__track"><span style="width:' + pct.toFixed(1) + '%"></span></div>';
     });
   }
@@ -519,7 +529,7 @@
   function shippingCost() {
     if (cart.length === 0) return 0;
     if (selectedShip() === "overnight") return SHIP_OVERNIGHT;
-    return cartPayable() >= FREE_SHIP_OVER || giftShips() ? 0 : SHIP_STANDARD;
+    return cartPayable() >= FREE_SHIP_OVER ? 0 : SHIP_STANDARD;
   }
   // Extra discount for the chosen direct payment (e.g. Zelle 5%); the server applies the same.
   function payOff() {
@@ -543,6 +553,8 @@
           '<span class="ul-co__item-price">' + money(pr.net) + "</span>";
         list.appendChild(li);
       });
+      if (giftState() === "in") list.insertAdjacentHTML("beforeend", '<li class="ul-co__item"><span class="ul-co__item-name">' + esc(giftName()) +
+        '<small class="ul-line-note">Your free gift</small></span><span class="ul-co__item-qty">×1</span><span class="ul-co__item-price">Free</span></li>');
     });
     var subEl = $("#checkout-subtotal"), shipEl = $("#checkout-shipping"), totalEl = $("#checkout-total");
     if (subEl) subEl.textContent = money(cartSubtotal());
@@ -869,7 +881,7 @@
           '<h2 class="ul-co__success-title">Order request received.</h2>' +
           '<p class="ul-co__success-body">' + (res.number ? "Order " + esc(res.number) + ". " : "") +
           (res.direct ? esc(res.direct.note) : 'Total ' + money(res.total) + '. We will confirm your order and payment details by email.') + '</p>' +
-          (res.gift ? '<p class="ul-co__success-body">This order ships free with your gift.</p>' : "") +
+          (res.gift ? '<p class="ul-co__success-body">Your free gift is in this order.</p>' : "") +
           (res.subscriptions ? '<p class="ul-co__success-body">Your subscription is set up: we\'ll send the next shipment every ' + SUB_DAYS +
             ' days. Manage or cancel it anytime in <a href="account.html">your account</a>.</p>' : "") +
           '<p class="ul-co__success-body">A confirmation is on its way to your inbox. If you don\'t see it in a few minutes, check your spam or junk folder and mark it "Not spam" so our updates reach you.</p>' +
@@ -1029,17 +1041,23 @@
         $(".ul-catalog__state-title", empty).textContent = words.length ? 'No products match "' + catalogSearch.value.trim() + '". Try another name, like BPC-157.' : "Nothing in this pathway yet.";
       }
     }
-    if (catalogSearch) catalogSearch.addEventListener("input", function () {
-      activeCategory = "all"; // search the whole catalog, whatever pathway was picked
-      $all(".ul-chip").forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.category === "all" ? "true" : "false"); });
+    function pickCategory(category) {
+      activeCategory = category;
+      $all(".ul-chip").forEach(function (chip) {
+        var on = chip.dataset.category === category;
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+        if (!on) return;
+        // On phones the filters are one line that swipes: slide the picked one to the middle.
+        var row = chip.parentNode, a = chip.getBoundingClientRect(), b = row.getBoundingClientRect();
+        row.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
+      });
       renderCatalog();
+    }
+    if (catalogSearch) catalogSearch.addEventListener("input", function () {
+      pickCategory("all"); // search the whole catalog, whatever pathway was picked
     });
     $all(".ul-chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        activeCategory = chip.dataset.category;
-        $all(".ul-chip").forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
-        renderCatalog();
-      });
+      chip.addEventListener("click", function () { pickCategory(chip.dataset.category); });
     });
     renderCatalog();
     onStock(renderCatalog); // redraw with stock badges once levels arrive
