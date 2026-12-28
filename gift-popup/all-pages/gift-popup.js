@@ -634,14 +634,15 @@
 
     /* When it opens: on the homepage once the researcher gate is passed, on the research articles once someone starts
        to read (Google marks pages down for covering them on arrival), anywhere else as soon as its pictures are in. */
+    var pictures = Array.prototype.map.call(root.querySelectorAll("img"), function (i) { return i.decode().catch(function () {}); });
+    var ready = Promise.race([Promise.all(pictures), new Promise(function (r) { setTimeout(r, 2500); })]);
     var enter = $("gate-enter");
     if (enter && store("uprise_gate_v1") !== "ok") {
       enter.addEventListener("click", function () { if (store("uprise_gate_v1") === "ok") open(); }); // app.js sets it first
     } else if (/^\/research\//.test(location.pathname) && !window.scrollY) {
-      window.addEventListener("scroll", open, { once: true, passive: true });
+      window.addEventListener("scroll", function () { ready.then(open); }, { once: true, passive: true });
     } else {
-      var pictures = Array.prototype.map.call(root.querySelectorAll("img"), function (i) { return i.decode().catch(function () {}); });
-      Promise.race([Promise.all(pictures), new Promise(function (r) { setTimeout(r, 2500); })]).then(open);
+      ready.then(open);
     }
   }
 })();
